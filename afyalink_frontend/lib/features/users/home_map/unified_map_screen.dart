@@ -2,6 +2,15 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import 'models/health_facility.dart';
 
+
+showModalBottomSheet(
+  context: context,
+  isScrollControlled: true,
+  backgroundColor: Colors.transparent,
+  builder: (_) => const SymptomTriageModal(),
+);
+
+
 class UnifiedMapScreen extends StatefulWidget {
   const UnifiedMapScreen({super.key});
 
