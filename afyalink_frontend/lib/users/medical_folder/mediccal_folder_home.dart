@@ -68,8 +68,9 @@ class _MedicalFolderHomeState extends State<MedicalFolderHome> {
                       onPressed: () {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content:
-                                Text('Add Child or Elderly Dependent Modal'),
+                            content: Text(
+                              'Add Child or Elderly Dependent Modal',
+                            ),
                           ),
                         );
                       },
@@ -117,7 +118,9 @@ class _MedicalFolderHomeState extends State<MedicalFolderHome> {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: AppTheme.verifiedGreen,
                           borderRadius: BorderRadius.circular(8),
@@ -125,9 +128,10 @@ class _MedicalFolderHomeState extends State<MedicalFolderHome> {
                         child: Text(
                           activeProfile['role']!,
                           style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold),
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -203,8 +207,10 @@ class _MedicalFolderHomeState extends State<MedicalFolderHome> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                style: const TextStyle(color: Colors.white60, fontSize: 11)),
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white60, fontSize: 11),
+            ),
             const SizedBox(height: 2),
             Text(
               value,
@@ -244,7 +250,10 @@ class _MedicalFolderHomeState extends State<MedicalFolderHome> {
             color: AppTheme.deepNavy,
           ),
         ),
-        subtitle: Text('$provider\n$date', style: const TextStyle(fontSize: 12)),
+        subtitle: Text(
+          '$provider\n$date',
+          style: const TextStyle(fontSize: 12),
+        ),
         isThreeLine: true,
         trailing: const Icon(Icons.chevron_right_rounded),
       ),

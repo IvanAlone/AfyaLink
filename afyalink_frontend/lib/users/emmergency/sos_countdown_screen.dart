@@ -1,7 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+
 import '../../../core/theme/app_theme.dart';
-import 'live_video_triage_screen.dart';
+import 'emergency_screen.dart';
 import 'offline_emergency_screen.dart';
 
 class SosCountdownScreen extends StatefulWidget {
@@ -16,11 +19,41 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
   Timer? _timer;
   bool _isBystanderMode = false;
   bool _simulateOffline = false; // Toggle to test offline fallback in UI demo
+  Position? _position;
+  String? _locationError;
+  late final Future<void> _locationFuture;
 
   @override
   void initState() {
     super.initState();
+    _locationFuture = _loadCurrentLocation();
     _startCountdown();
+  }
+
+  Future<void> _loadCurrentLocation() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        throw Exception('Location services are disabled.');
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        throw Exception('Location permission was not granted.');
+      }
+
+      _position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 12),
+        ),
+      );
+    } catch (error) {
+      _locationError = error.toString().replaceFirst('Exception: ', '');
+    }
   }
 
   void _startCountdown() {
@@ -34,14 +67,29 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
     });
   }
 
-  void _launchEmergencyChannel() {
+  Future<void> _launchEmergencyChannel() async {
     if (!mounted) return;
+    await _locationFuture;
+    if (!mounted) return;
+
     if (_simulateOffline) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => OfflineEmergencyScreen(
             isBystanderMode: _isBystanderMode,
+            latitude: _position?.latitude,
+            longitude: _position?.longitude,
+          ),
+        ),
+      );
+    } else if (_position == null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OfflineEmergencyScreen(
+            isBystanderMode: _isBystanderMode,
+            locationError: _locationError,
           ),
         ),
       );
@@ -49,12 +97,27 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => LiveVideoTriageScreen(
+          builder: (_) => EmergencyCallScreen(
+            backendUrl: _backendUrl,
+            callerId: null,
+            callerName: _isBystanderMode
+                ? 'AfyaLink bystander'
+                : 'AfyaLink caller',
+            latitude: _position!.latitude,
+            longitude: _position!.longitude,
             isBystanderMode: _isBystanderMode,
           ),
         ),
       );
     }
+  }
+
+  String get _backendUrl {
+    const configuredUrl = String.fromEnvironment('AFYALINK_API_URL');
+    if (configuredUrl.isNotEmpty) return configuredUrl;
+    return Theme.of(context).platform == TargetPlatform.android
+        ? 'http://10.0.2.2:8000'
+        : 'http://127.0.0.1:8000';
   }
 
   @override

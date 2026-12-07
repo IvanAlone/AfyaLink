@@ -33,8 +33,8 @@ class _RoleLauncherShellState extends State<RoleLauncherShell> {
   int _selectedRoleIndex = 0;
 
   final List<Widget> _roleScreens = const [
-    UnifiedMapScreen(),          // Section 1: General Consumer (Map-First Home)
-    ProviderDashboardScreen(),   // Section 2: Licensed Graduates & Medical Students
+    UnifiedMapScreen(), // Section 1: General Consumer (Map-First Home)
+    ProviderDashboardScreen(), // Section 2: Licensed Graduates & Medical Students
   ];
 
   @override
@@ -57,8 +57,10 @@ class _RoleLauncherShellState extends State<RoleLauncherShell> {
           ),
           NavigationDestination(
             icon: Icon(Icons.medical_services_outlined),
-            selectedIcon: Icon(Icons.medical_services_rounded,
-                color: AppTheme.primaryTeal),
+            selectedIcon: Icon(
+              Icons.medical_services_rounded,
+              color: AppTheme.primaryTeal,
+            ),
             label: 'Clinician / Student',
           ),
         ],

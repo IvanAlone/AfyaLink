@@ -1,6 +1,7 @@
 import os
 import uuid
 from typing import List
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, field_validator
 from livekit import api
@@ -15,6 +16,7 @@ LIVEKIT_URL = os.getenv("LIVEKIT_URL", "wss://your-livekit-server.livekit.cloud"
 # In-memory database for demonstration (Replace with PostgreSQL in production)
 hospitals_db = {}
 
+
 class HospitalCreate(BaseModel):
     name: str
     latitude: float
@@ -26,8 +28,11 @@ class HospitalCreate(BaseModel):
     def check_minimum_three_lines(cls, lines: List[str]) -> List[str]:
         cleaned = [line.strip() for line in lines if line.strip()]
         if len(cleaned) < 3:
-            raise ValueError("Every hospital must register at least 3 toll-free call lines.")
+            raise ValueError(
+                "Every hospital must register at least 3 toll-free call lines."
+            )
         return cleaned
+
 
 class EmergencyRequest(BaseModel):
     patient_id: str
@@ -41,8 +46,12 @@ def register_hospital(hospital: HospitalCreate):
     return {
         "status": "approved",
         "hospital_id": hospital_id,
-        "message": f"{hospital.name} registered with {len(hospital.toll_free_lines)} free lines."
+        "message": (
+            f"{hospital.name} registered with "
+            f"{len(hospital.toll_free_lines)} free lines."
+        ),
     }
+
 
 @app.get("/hospitals/{hospital_id}/offline-lines")
 def get_offline_lines(hospital_id: str):
@@ -76,7 +85,7 @@ def start_emergency_call(req: EmergencyRequest):
         .to_jwt()
     )
 
-    # NOTE: Here you would also trigger Firebase Cloud Messaging (FCM) 
+    # NOTE: Here you would also trigger Firebase Cloud Messaging (FCM)
     # to wake up on-call doctors at `req.hospital_id` with `room_name`.
 
     return {

@@ -14,7 +14,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from geoalchemy2 import Geography
-from database.connection import Base
+from database.connections import Base
 
 
 def utcnow():
@@ -58,8 +58,8 @@ class User(Base):
         String(36), primary_key=True, default=lambda: str(uuid.uuid4())
     )
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
-    phone_number: Mapped[str] = mapped_column(
-        String(20), unique=True, index=True, nullable=False
+    phone_number: Mapped[str | None] = mapped_column(
+        String(20), unique=True, index=True, nullable=True
     )
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.CONSUMER)
     kyc_level: Mapped[KycLevel] = mapped_column(Enum(KycLevel), default=KycLevel.LEVEL_1_BASIC)

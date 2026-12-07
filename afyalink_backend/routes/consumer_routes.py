@@ -1,22 +1,24 @@
 import random
+from datetime import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from database.connection import get_db
-from database.models import (
+from database.connections import get_db
+from database.modals import (
     HealthFacility,
     HomeCareBooking,
     EmergencyIncident,
     MicroInsurancePolicy,
     MedicalFolder,
     DependentProfile,
+    User,
 )
 from engines.map_facility_engine import MapFacilityEngine
 from engines.emergency_call_engine import EmergencyCallEngine
-from engines.home_care_engine import HomeCareEngine
+from engines.home_core_engine import HomeCareEngine
 from engines.medical_folder_engine import MedicalFolderEngine
 from engines.insurance_wallet_engine import InsuranceWalletEngine
 
@@ -32,8 +34,8 @@ wallet_engine = InsuranceWalletEngine()
 # --- REQUEST SCHEMAS ---
 
 class SosVideoRequest(BaseModel):
-    caller_id: str
-    caller_name: str
+    caller_id: Optional[str] = None
+    caller_name: str = "AfyaLink caller"
     latitude: float
     longitude: float
     is_bystander_mode: bool = False
@@ -126,6 +128,17 @@ async def get_nearby_facilities(
 async def trigger_live_video_sos(
     payload: SosVideoRequest, db: AsyncSession = Depends(get_db)
 ):
+    caller_id = payload.caller_id
+    if caller_id:
+        caller_result = await db.execute(select(User).where(User.id == caller_id))
+        if caller_result.scalar_one_or_none() is None:
+            raise HTTPException(status_code=404, detail="Caller account not found")
+    else:
+        caller = User(full_name=payload.caller_name)
+        db.add(caller)
+        await db.flush()
+        caller_id = caller.id
+
     result = await db.execute(select(HealthFacility))
     rows = result.scalars().all()
 
@@ -146,18 +159,21 @@ async def trigger_live_video_sos(
     )
     hospital_id = nearest["id"] if nearest else "unassigned_triage_pool"
 
-    session = emergency_engine.create_triage_video_session(
-        caller_id=payload.caller_id,
-        caller_name=payload.caller_name,
-        hospital_id=hospital_id,
-        latitude=payload.latitude,
-        longitude=payload.longitude,
-        is_bystander_mode=payload.is_bystander_mode,
-        medical_summary=payload.medical_summary,
-    )
+    try:
+        session = emergency_engine.create_triage_video_session(
+            caller_id=caller_id,
+            caller_name=payload.caller_name,
+            hospital_id=hospital_id,
+            latitude=payload.latitude,
+            longitude=payload.longitude,
+            is_bystander_mode=payload.is_bystander_mode,
+            medical_summary=payload.medical_summary,
+        )
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
 
     incident = EmergencyIncident(
-        caller_id=payload.caller_id,
+        caller_id=caller_id,
         assigned_hospital_id=nearest["id"] if nearest else None,
         channel="ONLINE_VIDEO_TRIAGE",
         livekit_room_name=session["room_name"],
@@ -338,12 +354,14 @@ async def renew_micro_insurance(
         )
     )
     existing = result.scalar_one_or_none()
+    expires_at = datetime.fromisoformat(policy_data["expires_at"])
 
     if existing:
         existing.status = "ACTIVE"
         existing.free_student_visits_left = 2
         existing.transport_cover_remaining_ugx = 150000
         existing.last_momo_ref = payload.transaction_ref
+        existing.expires_at = expires_at
     else:
         db.add(
             MicroInsurancePolicy(
@@ -352,7 +370,7 @@ async def renew_micro_insurance(
                 free_student_visits_left=2,
                 transport_cover_remaining_ugx=150000,
                 last_momo_ref=payload.transaction_ref,
-                expires_at=policy_data["expires_at"],
+                expires_at=expires_at,
             )
         )
 

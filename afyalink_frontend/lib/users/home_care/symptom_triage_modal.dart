@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
-import '../emergency/sos_countdown_screen.dart';
-import 'provider_browse_screen.dart';
+import '../emmergency/sos_countdown_screen.dart';
+import 'provider_browse_scree.dart';
 
 class SymptomTriageModal extends StatefulWidget {
   const SymptomTriageModal({super.key});
@@ -34,8 +34,11 @@ class _SymptomTriageModalState extends State<SymptomTriageModal> {
         children: [
           const Row(
             children: [
-              Icon(Icons.health_and_safety_rounded,
-                  color: AppTheme.primaryTeal, size: 28),
+              Icon(
+                Icons.health_and_safety_rounded,
+                color: AppTheme.primaryTeal,
+                size: 28,
+              ),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -119,7 +122,8 @@ class _SymptomTriageModalState extends State<SymptomTriageModal> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (_) => const ProviderBrowseScreen()),
+                    builder: (_) => const ProviderBrowseScreen(),
+                  ),
                 );
               },
               child: const Text('Safe for Home Care • Browse Providers'),

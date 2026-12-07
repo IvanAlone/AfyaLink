@@ -1,17 +1,27 @@
-# afyalink_frontend
+# AfyaLink Flutter app
 
-A new Flutter project.
+## Run locally
 
-## Getting Started
+Install the Flutter dependencies, start the API using the instructions in
+`../afyalink_backend/README.md`, then launch the app:
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run -d linux --dart-define=AFYALINK_API_URL=http://127.0.0.1:8000
+```
 
-A few resources to get you started if this is your first Flutter project:
+The Android emulator uses `http://10.0.2.2:8000` by default. For a physical
+device, pass a reachable backend address with `--dart-define=AFYALINK_API_URL=...`.
+Use HTTPS for deployed API servers.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+The SOS flow requests location permission, sends the coordinates to the backend,
+and joins the returned LiveKit room. Camera and microphone access are required
+for the live call. If location access or the API is unavailable, the app shows
+offline emergency instructions.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Backend setup needed
+
+The API requires PostgreSQL with PostGIS. Live video needs valid LiveKit
+credentials in the backend environment. The provider dashboard, home-care
+booking, medical folder, and insurance payment screens still use demo data; a
+real account system and mobile-money payment gateway are not connected yet.

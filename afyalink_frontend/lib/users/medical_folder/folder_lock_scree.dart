@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
-import 'medical_folder_home.dart';
+import 'mediccal_folder_home.dart';
 
 class FolderLockScreen extends StatefulWidget {
   const FolderLockScreen({super.key});
@@ -105,7 +105,9 @@ class _FolderLockScreenState extends State<FolderLockScreen> {
                 Text(
                   _errorText!,
                   style: const TextStyle(
-                      color: AppTheme.emergencyRed, fontSize: 13),
+                    color: AppTheme.emergencyRed,
+                    fontSize: 13,
+                  ),
                 ),
               ],
               const Spacer(),
@@ -117,8 +119,17 @@ class _FolderLockScreenState extends State<FolderLockScreen> {
                 crossAxisCount: 3,
                 childAspectRatio: 1.45,
                 children: [
-                  ...['1', '2', '3', '4', '5', '6', '7', '8', '9']
-                      .map((d) => _keyButton(d, () => _onDigitTap(d))),
+                  ...[
+                    '1',
+                    '2',
+                    '3',
+                    '4',
+                    '5',
+                    '6',
+                    '7',
+                    '8',
+                    '9',
+                  ].map((d) => _keyButton(d, () => _onDigitTap(d))),
                   _iconKey(
                     icon: Icons.fingerprint_rounded,
                     color: AppTheme.primaryTealLight,
@@ -169,9 +180,7 @@ class _FolderLockScreenState extends State<FolderLockScreen> {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(40),
-      child: Center(
-        child: Icon(icon, color: color, size: 30),
-      ),
+      child: Center(child: Icon(icon, color: color, size: 30)),
     );
   }
 }

@@ -10,8 +10,9 @@ class MicroInsuranceScreen extends StatefulWidget {
 
 class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
   String _selectedNetwork = 'MTN MoMo';
-  final TextEditingController _phoneController =
-      TextEditingController(text: '0784689633');
+  final TextEditingController _phoneController = TextEditingController(
+    text: '0784689633',
+  );
 
   void _showPaymentModal() {
     showModalBottomSheet(
@@ -52,7 +53,8 @@ class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
                           selected: _selectedNetwork == 'MTN MoMo',
                           selectedColor: const Color(0xFFFACC15),
                           onSelected: (_) => setModalState(
-                              () => _selectedNetwork = 'MTN MoMo'),
+                            () => _selectedNetwork = 'MTN MoMo',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -62,7 +64,8 @@ class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
                           selected: _selectedNetwork == 'Airtel Money',
                           selectedColor: const Color(0xFFFCA5A5),
                           onSelected: (_) => setModalState(
-                              () => _selectedNetwork = 'Airtel Money'),
+                            () => _selectedNetwork = 'Airtel Money',
+                          ),
                         ),
                       ),
                     ],
@@ -146,7 +149,9 @@ class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: AppTheme.verifiedGreen,
                           borderRadius: BorderRadius.circular(20),

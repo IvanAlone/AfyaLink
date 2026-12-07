@@ -24,6 +24,17 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>AfyaLink uses the camera during emergency video triage.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>AfyaLink uses the microphone during emergency triage calls.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>AfyaLink shares your location with emergency dispatch when you request help.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
