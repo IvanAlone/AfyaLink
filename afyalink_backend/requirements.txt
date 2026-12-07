@@ -1,6 +1,10 @@
+# Python dependencies for the AfyaLink API.
+# PostgreSQL and the PostGIS extension must be installed separately on the host.
 asyncpg>=0.30,<1.0
 fastapi>=0.115,<1.0
 geoalchemy2>=0.15,<1.0
 livekit-api>=1.0,<3.0
+pydantic>=2.9,<3.0
+python-dotenv>=1.0,<2.0
 sqlalchemy[asyncio]>=2.0,<3.0
 uvicorn[standard]>=0.30,<1.0

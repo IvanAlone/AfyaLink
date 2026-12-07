@@ -53,6 +53,15 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
                 '${widget.provider.title} • ${widget.bookedHours} hour(s)',
                 style: const TextStyle(color: Colors.white70),
               ),
+              const SizedBox(height: 12),
+              const Text(
+                'DEMO VISIT • PINs and payment are not connected to a backend.',
+                style: TextStyle(
+                  color: AppTheme.primaryTealLight,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 28),
               Container(
                 padding: const EdgeInsets.all(24),
@@ -74,7 +83,7 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
                     const SizedBox(height: 12),
                     Text(
                       _sessionCompleted
-                          ? 'Escrow amount: UGX ${widget.escrowAmountUgx}'
+                          ? 'Sample estimate: UGX ${widget.escrowAmountUgx}. No payment was taken.'
                           : _sessionStarted
                           ? 'Share this end PIN after the visit is complete.'
                           : 'Share this start PIN when your provider arrives.',
@@ -99,8 +108,8 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
                   ),
                   label: Text(
                     _sessionStarted
-                        ? 'Complete visit'
-                        : 'Confirm provider arrival',
+                        ? 'Simulate visit completion'
+                        : 'Simulate provider arrival',
                   ),
                 )
               else

@@ -10,9 +10,13 @@ class MicroInsuranceScreen extends StatefulWidget {
 
 class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
   String _selectedNetwork = 'MTN MoMo';
-  final TextEditingController _phoneController = TextEditingController(
-    text: '0784689633',
-  );
+  final TextEditingController _phoneController = TextEditingController();
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
 
   void _showPaymentModal() {
     showModalBottomSheet(
@@ -37,7 +41,7 @@ class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Renew UGX 5,000 Monthly Plan',
+                    'Preview UGX 5,000 Monthly Plan',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -88,14 +92,14 @@ class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          backgroundColor: AppTheme.verifiedGreen,
+                          backgroundColor: AppTheme.deepNavy,
                           content: Text(
-                            'STK Push sent to ${_phoneController.text} for UGX 5,000.',
+                            'Payment is a demo only. No MoMo request was sent to ${_phoneController.text}.',
                           ),
                         ),
                       );
                     },
-                    child: const Text('Pay UGX 5,000 Now'),
+                    child: const Text('Preview renewal'),
                   ),
                 ],
               ),
@@ -139,7 +143,7 @@ class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'MONTHLY CARE SHIELD',
+                        'SAMPLE MONTHLY CARE PLAN',
                         style: TextStyle(
                           color: Colors.white70,
                           fontSize: 12,
@@ -157,7 +161,7 @@ class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Text(
-                          'ACTIVE',
+                          'DEMO',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 11,
@@ -178,13 +182,35 @@ class _MicroInsuranceScreenState extends State<MicroInsuranceScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Next Auto-Renewal: 06 Jan 2027 • Underwritten Partner Policy',
+                    'Sample benefits only • No insurer or payment provider is connected',
                     style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 22),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF7ED),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppTheme.warningAmber),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, color: AppTheme.warningAmber),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'This screen is a prototype. The displayed cover and balances are sample data and do not represent active insurance.',
+                      style: TextStyle(color: AppTheme.deepNavy, height: 1.35),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
 
             // Visual Benefit Coverage Meters
             const Text(

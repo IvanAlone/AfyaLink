@@ -53,13 +53,31 @@ class _MedicalFolderHomeState extends State<MedicalFolderHome> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF7ED),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppTheme.warningAmber),
+              ),
+              child: const Text(
+                'DEMO RECORDS • Sample information only; not stored securely or shared with responders.',
+                style: TextStyle(
+                  color: AppTheme.deepNavy,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
             // Family / Dependent Profile Switcher
             SizedBox(
               height: 44,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _familyProfiles.length + 1,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   if (index == _familyProfiles.length) {
                     return ActionChip(
@@ -93,7 +111,7 @@ class _MedicalFolderHomeState extends State<MedicalFolderHome> {
             ),
             const SizedBox(height: 16),
 
-            // Emergency Medical ID Summary Card (Shared automatically on SOS)
+            // Example medical ID summary; it is not sent with an SOS request.
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(18),
@@ -201,7 +219,7 @@ class _MedicalFolderHomeState extends State<MedicalFolderHome> {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
+          color: Colors.white.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -239,7 +257,7 @@ class _MedicalFolderHomeState extends State<MedicalFolderHome> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: color.withOpacity(0.12),
+          backgroundColor: color.withValues(alpha: 0.12),
           child: Icon(icon, color: color),
         ),
         title: Text(

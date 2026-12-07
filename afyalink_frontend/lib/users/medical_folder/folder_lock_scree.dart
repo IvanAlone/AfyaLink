@@ -11,7 +11,7 @@ class FolderLockScreen extends StatefulWidget {
 
 class _FolderLockScreenState extends State<FolderLockScreen> {
   String _enteredPin = '';
-  final String _demoPin = '1234'; // Demo PIN for UI testing
+  static const String _demoPin = '1234';
   String? _errorText;
 
   void _onDigitTap(String digit) {
@@ -26,7 +26,7 @@ class _FolderLockScreenState extends State<FolderLockScreen> {
         _unlockFolder();
       } else {
         setState(() {
-          _errorText = 'Incorrect PIN (Use 1234 for demo)';
+          _errorText = 'Incorrect demo PIN. Try 1234.';
           _enteredPin = '';
         });
       }
@@ -77,7 +77,7 @@ class _FolderLockScreenState extends State<FolderLockScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Enter your 4-digit security PIN or use fingerprint to view encrypted health records.',
+                'Enter the demo PIN to preview sample health records. Secure storage and biometric verification are not connected.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white70, fontSize: 13),
               ),
@@ -133,7 +133,13 @@ class _FolderLockScreenState extends State<FolderLockScreen> {
                   _iconKey(
                     icon: Icons.fingerprint_rounded,
                     color: AppTheme.primaryTealLight,
-                    onTap: _unlockFolder, // Simulates instant biometric unlock
+                    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Biometric verification is not connected. Use demo PIN 1234.',
+                        ),
+                      ),
+                    ),
                   ),
                   _keyButton('0', () => _onDigitTap('0')),
                   _iconKey(
@@ -145,7 +151,7 @@ class _FolderLockScreenState extends State<FolderLockScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Demo PIN: 1234 • Or tap Fingerprint icon',
+                'Demo PIN: 1234 • Biometrics are unavailable',
                 style: TextStyle(color: Colors.white38, fontSize: 11),
               ),
             ],

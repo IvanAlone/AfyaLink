@@ -142,6 +142,9 @@ class HealthFacility(Base):
     has_live_triage_desk: Mapped[bool] = mapped_column(Boolean, default=False)
     has_available_beds: Mapped[bool] = mapped_column(Boolean, default=True)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    emergency_contact_numbers: Mapped[list[str]] = mapped_column(
+        JSON, default=list, nullable=False
+    )
 
 
 # --- 4. CLINICAL PROVIDERS (LICENSED GRADUATES & PART-TIME STUDENTS) ---

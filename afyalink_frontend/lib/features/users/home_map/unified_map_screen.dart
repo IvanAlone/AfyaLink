@@ -79,7 +79,9 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
               Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: _pinColor(facility.type).withOpacity(0.12),
+                    backgroundColor: _pinColor(
+                      facility.type,
+                    ).withValues(alpha: 0.12),
                     child: Icon(
                       _pinIcon(facility.type),
                       color: _pinColor(facility.type),
@@ -145,13 +147,13 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
                         ScaffoldMessenger.of(this.context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Selected ${facility.name} for directions.',
+                              'Directions are not connected yet for ${facility.name}.',
                             ),
                           ),
                         );
                       },
                       icon: const Icon(Icons.directions_rounded),
-                      label: const Text('Observe Route'),
+                      label: const Text('Select facility'),
                     ),
                   ),
                   if (facility.hasLiveTriageDesk) ...[
@@ -204,7 +206,7 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: Colors.blue.withOpacity(0.2),
+                          color: Colors.blue.withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
                         child: const CircleAvatar(
@@ -375,6 +377,21 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
                       ],
                     ),
                   ),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 4, left: 4),
+                      child: Text(
+                        'DEMO MAP • Sample Kampala locations',
+                        style: TextStyle(
+                          color: AppTheme.textMuted,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -408,7 +425,7 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
                       },
                       icon: const Icon(Icons.emergency_share_rounded, size: 26),
                       label: const Text(
-                        'SOS EMERGENCY • LIVE VIDEO OR CALL',
+                        'REQUEST EMERGENCY HELP',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
@@ -472,7 +489,7 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
                                   ),
                                   SizedBox(width: 4),
                                   Text(
-                                    'UGX 5k Plan: Active',
+                                    'Sample UGX 5k plan',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
@@ -589,7 +606,7 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
+                color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, color: color, size: 20),
@@ -633,7 +650,7 @@ class _MapGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.6)
+      ..color = Colors.white.withValues(alpha: 0.6)
       ..strokeWidth = 2;
     for (double x = 0; x < size.width; x += 65) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);

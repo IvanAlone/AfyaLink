@@ -47,7 +47,7 @@ class OfflineEmergencyScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               const Text(
-                'Mobile data is unavailable',
+                'Online SOS could not start',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 22,
@@ -56,7 +56,7 @@ class OfflineEmergencyScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               const Text(
-                'Call your local emergency service or send the message below to your emergency contact. This screen does not send a call or SMS automatically.',
+                'Call your local emergency service or share the message below with your emergency contact. AfyaLink does not send a call or SMS automatically.',
                 style: TextStyle(color: Colors.white70, height: 1.4),
               ),
               const SizedBox(height: 24),

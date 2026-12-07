@@ -1,0 +1,26 @@
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Backend logs and Python environments/cache
+.logs
+.logs.*
+**/.logs
+**/.logs.*
+**/venv/
+**/.venv/
+**/__pycache__/
+*.py[cod]
+
+# Local editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Office temporary lock files
+.~lock.*#

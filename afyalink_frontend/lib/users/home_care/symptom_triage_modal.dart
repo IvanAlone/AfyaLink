@@ -92,7 +92,7 @@ class _SymptomTriageModalState extends State<SymptomTriageModal> {
                 border: Border.all(color: AppTheme.emergencyRed),
               ),
               child: const Text(
-                'Critical symptoms detected. Home booking is blocked for your safety—use Emergency SOS for immediate hospital video triage & ambulance dispatch.',
+                'Critical symptoms detected. Home booking is not appropriate. Use Emergency SOS to request immediate help.',
                 style: TextStyle(
                   color: AppTheme.emergencyRedDark,
                   fontWeight: FontWeight.w600,

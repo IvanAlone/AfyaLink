@@ -1,4 +1,5 @@
-import random
+import hmac
+import secrets
 import uuid
 from datetime import datetime, timezone
 from typing import Dict, List
@@ -32,7 +33,7 @@ class HomeCareEngine:
 
     @staticmethod
     def _generate_4_digit_pin() -> str:
-        return f"{random.randint(1000, 9999)}"
+        return f"{secrets.randbelow(9000) + 1000}"
 
     def create_home_care_booking(
         self,
@@ -88,14 +89,22 @@ class HomeCareEngine:
     ) -> Dict:
         """Validates Start PIN (starts hourly clock) or End PIN (releases escrow)."""
         if stage == "START":
-            if submitted_pin != booking["security_pins"]["start_pin"]:
+            if booking.get("status") != "ESCROW_HELD":
+                return {"verified": False, "error": "This visit cannot be started."}
+            if not hmac.compare_digest(
+                submitted_pin, booking["security_pins"]["start_pin"]
+            ):
                 return {"verified": False, "error": "Invalid Start PIN."}
             booking["status"] = "SESSION_IN_PROGRESS"
             booking["started_at"] = datetime.now(timezone.utc).isoformat()
             return {"verified": True, "status": booking["status"]}
 
         if stage == "END":
-            if submitted_pin != booking["security_pins"]["end_pin"]:
+            if booking.get("status") != "SESSION_IN_PROGRESS":
+                return {"verified": False, "error": "This visit is not in progress."}
+            if not hmac.compare_digest(
+                submitted_pin, booking["security_pins"]["end_pin"]
+            ):
                 return {"verified": False, "error": "Invalid End PIN."}
             booking["status"] = "COMPLETED_ESCROW_RELEASED"
             booking["completed_at"] = datetime.now(timezone.utc).isoformat()

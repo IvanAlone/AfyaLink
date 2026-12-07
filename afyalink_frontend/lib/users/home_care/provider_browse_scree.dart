@@ -17,9 +17,8 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
       CareProvider.mockProviders.where((p) => p.tier == _selectedTier).toList();
 
   void _openBookingSheet(CareProvider provider) {
-    final landmarkController = TextEditingController(
-      text: 'Opposite Blue Gate, Near Kawempe Trading Centre',
-    );
+    final pageContext = context;
+    final landmarkController = TextEditingController();
     int hours = 1;
     bool applyMicroPlanDiscount = true;
 
@@ -53,7 +52,7 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Book ${provider.fullName}',
+                    'Preview ${provider.fullName}',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -72,7 +71,8 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                   TextField(
                     controller: landmarkController,
                     decoration: InputDecoration(
-                      labelText: 'Home GPS Pin & Landmark Directions',
+                      labelText: 'Home landmark directions',
+                      hintText: 'Enter directions for the care provider',
                       prefixIcon: const Icon(
                         Icons.location_on_rounded,
                         color: AppTheme.primaryTeal,
@@ -129,7 +129,7 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                       style: const TextStyle(fontSize: 12),
                     ),
                     value: applyMicroPlanDiscount,
-                    activeColor: AppTheme.primaryTeal,
+                    activeThumbColor: AppTheme.primaryTeal,
                     onChanged: (val) =>
                         setModalState(() => applyMicroPlanDiscount = val),
                   ),
@@ -138,7 +138,7 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Escrow Total Due (MoMo):',
+                        'Estimated visit cost:',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                       Text(
@@ -154,9 +154,17 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () {
+                      if (landmarkController.text.trim().isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Enter landmark directions first.'),
+                          ),
+                        );
+                        return;
+                      }
                       Navigator.pop(context);
                       Navigator.push(
-                        context,
+                        pageContext,
                         MaterialPageRoute(
                           builder: (_) => ActiveSessionScreen(
                             provider: provider,
@@ -166,7 +174,7 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                         ),
                       );
                     },
-                    child: const Text('Confirm & Hold Payment in Escrow'),
+                    child: const Text('Preview visit flow'),
                   ),
                 ],
               ),
@@ -174,7 +182,7 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
           },
         );
       },
-    );
+    ).whenComplete(landmarkController.dispose);
   }
 
   @override
@@ -231,8 +239,8 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                 Expanded(
                   child: Text(
                     _selectedTier == ProviderTier.licensedGraduate
-                        ? 'Licensed doctors & nurses with active APLs authorized for diagnosis, prescriptions & injections.'
-                        : 'Supervised clinical-year students for affordable blood pressure, blood sugar & wellness checks.',
+                        ? 'Demo listings for licensed doctors and nurses. Check provider registration before arranging care.'
+                        : 'Demo listings for supervised students. Student scope and services must be confirmed before care.',
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppTheme.deepNavy,
@@ -243,7 +251,19 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'SAMPLE PROVIDERS • No booking or payment is sent from this prototype.',
+              style: TextStyle(
+                color: AppTheme.textMuted,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
 
           // Provider List
           Expanded(
@@ -267,8 +287,8 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                           children: [
                             CircleAvatar(
                               radius: 24,
-                              backgroundColor: AppTheme.primaryTeal.withOpacity(
-                                0.15,
+                              backgroundColor: AppTheme.primaryTeal.withValues(
+                                alpha: 0.15,
                               ),
                               child: Text(
                                 provider.fullName[0],
@@ -333,7 +353,9 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: AppTheme.verifiedGreen.withOpacity(0.12),
+                                color: AppTheme.verifiedGreen.withValues(
+                                  alpha: 0.12,
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -380,7 +402,7 @@ class _ProviderBrowseScreenState extends State<ProviderBrowseScreen> {
                         const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed: () => _openBookingSheet(provider),
-                          child: const Text('Book Home Visit'),
+                          child: const Text('Preview visit'),
                         ),
                       ],
                     ),

@@ -47,7 +47,7 @@ class _LiveVideoTriageScreenState extends State<LiveVideoTriageScreen> {
                   Icon(Icons.videocam_rounded, size: 64, color: Colors.white38),
                   SizedBox(height: 12),
                   Text(
-                    'LIVE REAR CAMERA STREAMING',
+                    'SIMULATED VIDEO PREVIEW',
                     style: TextStyle(
                       color: Colors.white70,
                       fontWeight: FontWeight.bold,
@@ -56,7 +56,7 @@ class _LiveVideoTriageScreenState extends State<LiveVideoTriageScreen> {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Encrypted Triage Stream • Not Saved to Public Gallery',
+                    'Demo screen • Camera, clinician and dispatch are not connected',
                     style: TextStyle(color: Colors.white38, fontSize: 12),
                   ),
                 ],
@@ -73,7 +73,7 @@ class _LiveVideoTriageScreenState extends State<LiveVideoTriageScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.75),
+                        color: Colors.black.withValues(alpha: 0.75),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: AppTheme.emergencyRed),
                       ),
@@ -164,7 +164,7 @@ class _LiveVideoTriageScreenState extends State<LiveVideoTriageScreen> {
               child: Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: AppTheme.deepNavy.withOpacity(0.95),
+                  color: AppTheme.deepNavy.withValues(alpha: 0.95),
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(24),
                   ),
@@ -178,7 +178,7 @@ class _LiveVideoTriageScreenState extends State<LiveVideoTriageScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryTeal.withOpacity(0.18),
+                        color: AppTheme.primaryTeal.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppTheme.primaryTeal),
                       ),

@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'core/theme/app_theme.dart';
 import 'features/users/home_map/unified_map_screen.dart';
 import 'features/providers/provider_dashboard_screen.dart';
+import 'users/emmergency/emergency_fallback_store.dart';
 
 void main() {
-  runApp(const CareLinkApp());
+  runApp(const AfyaLinkApp());
 }
 
-class CareLinkApp extends StatelessWidget {
-  const CareLinkApp({super.key});
+class AfyaLinkApp extends StatelessWidget {
+  const AfyaLinkApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'CareLink Health & Emergency',
+      title: 'AfyaLink Health & Emergency',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       home: const RoleLauncherShell(),
@@ -36,6 +38,16 @@ class _RoleLauncherShellState extends State<RoleLauncherShell> {
     UnifiedMapScreen(), // Section 1: General Consumer (Map-First Home)
     ProviderDashboardScreen(), // Section 2: Licensed Graduates & Medical Students
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      EmergencyFallbackStore().refresh(
+        EmergencyFallbackStore.apiBaseUrl(defaultTargetPlatform),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

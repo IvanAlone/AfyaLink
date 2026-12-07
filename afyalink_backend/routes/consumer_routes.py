@@ -1,5 +1,5 @@
 import random
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -11,6 +11,7 @@ from database.modals import (
     HealthFacility,
     HomeCareBooking,
     EmergencyIncident,
+    FacilityType,
     MicroInsurancePolicy,
     MedicalFolder,
     DependentProfile,
@@ -122,6 +123,32 @@ async def get_nearby_facilities(
     )
 
 
+@router.get("/emergency/fallback-facilities")
+async def get_emergency_fallback_facilities(db: AsyncSession = Depends(get_db)):
+    """Public contact list for phones to cache before an SOS loses data access."""
+    result = await db.execute(
+        select(HealthFacility).where(
+            HealthFacility.is_verified.is_(True),
+            HealthFacility.facility_type.in_(
+                [FacilityType.EMERGENCY_HOSPITAL, FacilityType.CLINIC]
+            ),
+        )
+    )
+    facilities = result.scalars().all()
+    return [
+        {
+            "id": facility.id,
+            "name": facility.name,
+            "address": facility.address,
+            "latitude": facility.latitude,
+            "longitude": facility.longitude,
+            "phone_numbers": facility.emergency_contact_numbers,
+        }
+        for facility in facilities
+        if facility.emergency_contact_numbers
+    ]
+
+
 # --- 2. EMERGENCY SOS: LIVE VIDEO TRIAGE & OFFLINE SMS FALLBACK ---
 
 @router.post("/emergency/sos/video")
@@ -226,6 +253,7 @@ async def create_booking(
         payload.apply_micro_plan
         and policy is not None
         and policy.status == "ACTIVE"
+        and policy.expires_at > datetime.now(timezone.utc)
     )
     free_visits = policy.free_student_visits_left if policy else 0
 
@@ -254,6 +282,12 @@ async def create_booking(
         end_pin=booking_data["security_pins"]["end_pin"],
     )
     db.add(db_booking)
+    if (
+        has_active_plan
+        and payload.provider_tier == "medical_student"
+        and free_visits > 0
+    ):
+        policy.free_student_visits_left -= 1
     await db.commit()
 
     booking_data["db_booking_id"] = db_booking.id
@@ -289,6 +323,10 @@ async def verify_booking_pin(
         raise HTTPException(status_code=400, detail=outcome.get("error"))
 
     db_booking.status = outcome["status"]
+    if payload.stage == "START":
+        db_booking.started_at = datetime.now(timezone.utc)
+    elif payload.stage == "END":
+        db_booking.completed_at = datetime.now(timezone.utc)
     await db.commit()
     return outcome
 

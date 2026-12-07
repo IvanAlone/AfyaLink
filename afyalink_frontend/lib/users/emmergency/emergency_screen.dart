@@ -44,6 +44,8 @@ class _EmergencyCallScreenState extends State<EmergencyCallScreen> {
       _errorMessage = null;
     });
 
+    Room? connectingRoom;
+    EventsListener<RoomEvent>? connectingListener;
     try {
       final response = await http
           .post(
@@ -66,32 +68,50 @@ class _EmergencyCallScreenState extends State<EmergencyCallScreen> {
         throw Exception(responseData['detail'] ?? 'Unable to start SOS call.');
       }
 
-      final room = Room();
-      _roomEventsListener = room.createListener();
-      _roomEventsListener!.on<RoomDisconnectedEvent>((_) {
-        if (mounted && _isInCall) {
-          setState(() {
-            _isInCall = false;
-            _errorMessage = 'The video connection was interrupted.';
-          });
-        }
-      });
+      connectingRoom = Room();
+      connectingListener = connectingRoom.createListener();
+      connectingListener
+        ..on<RoomDisconnectedEvent>((_) {
+          if (mounted && _isInCall) {
+            setState(() {
+              _isInCall = false;
+              _errorMessage = 'The video connection was interrupted.';
+            });
+          }
+        })
+        ..on<ParticipantConnectedEvent>((_) {
+          if (mounted) setState(() {});
+        })
+        ..on<TrackSubscribedEvent>((_) {
+          if (mounted) setState(() {});
+        })
+        ..on<TrackUnsubscribedEvent>((_) {
+          if (mounted) setState(() {});
+        });
 
-      await room.connect(responseData['livekit_url'], responseData['token']);
-      await room.localParticipant?.setCameraEnabled(true);
-      await room.localParticipant?.setMicrophoneEnabled(true);
+      await connectingRoom.connect(
+        responseData['livekit_url'],
+        responseData['token'],
+      );
+      await connectingRoom.localParticipant?.setCameraEnabled(true);
+      await connectingRoom.localParticipant?.setMicrophoneEnabled(true);
 
       if (!mounted) {
-        await room.disconnect();
-        await room.dispose();
+        await connectingListener.dispose();
+        await connectingRoom.disconnect();
+        await connectingRoom.dispose();
         return;
       }
       setState(() {
-        _room = room;
+        _room = connectingRoom;
+        _roomEventsListener = connectingListener;
         _isConnecting = false;
         _isInCall = true;
       });
     } catch (error) {
+      await connectingListener?.dispose();
+      await connectingRoom?.disconnect();
+      await connectingRoom?.dispose();
       if (!mounted) return;
       setState(() {
         _isConnecting = false;
@@ -101,9 +121,17 @@ class _EmergencyCallScreenState extends State<EmergencyCallScreen> {
   }
 
   Future<void> _endCall() async {
-    await _room?.disconnect();
+    final room = _room;
+    final listener = _roomEventsListener;
     if (!mounted) return;
-    setState(() => _isInCall = false);
+    setState(() {
+      _isInCall = false;
+      _room = null;
+      _roomEventsListener = null;
+    });
+    await listener?.dispose();
+    await room?.disconnect();
+    await room?.dispose();
   }
 
   Future<void> _disposeCallResources() async {
