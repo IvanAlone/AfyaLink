@@ -54,9 +54,13 @@ class FacilityType(str, enum.Enum):
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
-    phone_number: Mapped[str] = mapped_column(String(20), unique=True, index=True, nullable=False)
+    phone_number: Mapped[str] = mapped_column(
+        String(20), unique=True, index=True, nullable=False
+    )
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.CONSUMER)
     kyc_level: Mapped[KycLevel] = mapped_column(Enum(KycLevel), default=KycLevel.LEVEL_1_BASIC)
 
@@ -79,7 +83,9 @@ class User(Base):
 class MedicalFolder(Base):
     __tablename__ = "medical_folders"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True, nullable=False)
     pin_hash: Mapped[str] = mapped_column(String(128), nullable=False)
     pin_salt: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -96,7 +102,9 @@ class MedicalFolder(Base):
 class DependentProfile(Base):
     __tablename__ = "dependent_profiles"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
     folder_id: Mapped[str] = mapped_column(ForeignKey("medical_folders.id"), nullable=False)
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
     relationship_label: Mapped[str] = mapped_column(String(50), nullable=False)  # Child, Elderly Parent
@@ -210,25 +218,36 @@ class EmergencyIncident(Base):
     assigned_transporter_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     assigned_medic_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
 
-    channel: Mapped[str] = mapped_column(String(30), default="ONLINE_VIDEO_TRIAGE")  # or OFFLINE_SMS
-livekit_room_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
-is_bystander_mode: Mapped[bool] = mapped_column(Boolean, default=False)
-incident_lat: Mapped[float] = mapped_column(Float, nullable=False)
-incident_lon: Mapped[float] = mapped_column(Float, nullable=False)
-hospital_handover_pin: Mapped[str] = mapped_column(String(4), nullable=False)
-status: Mapped[str] = mapped_column(String(40), default="TRIAGE_ACTIVE")
-created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    channel: Mapped[str] = mapped_column(
+        String(30), default="ONLINE_VIDEO_TRIAGE"
+    )  # or OFFLINE_SMS
+    livekit_room_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    is_bystander_mode: Mapped[bool] = mapped_column(Boolean, default=False)
+    incident_lat: Mapped[float] = mapped_column(Float, nullable=False)
+    incident_lon: Mapped[float] = mapped_column(Float, nullable=False)
+    hospital_handover_pin: Mapped[str] = mapped_column(String(4), nullable=False)
+    status: Mapped[str] = mapped_column(String(40), default="TRIAGE_ACTIVE")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
---- 8. UGX 5,000/MONTH MICRO-INSURANCE & MOMO LEDGER ---
+# --- 8. UGX 5,000/MONTH MICRO-INSURANCE & MOMO LEDGER ---
 
 class MicroInsurancePolicy(Base):
-tablename = "micro_insurance_policies"
-id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True, nullable=False)
-status: Mapped[str] = mapped_column(String(20), default="ACTIVE")
-free_student_visits_left: Mapped[int] = mapped_column(Integer, default=2)
-transport_cover_remaining_ugx: Mapped[int] = mapped_column(Integer, default=150000)
-clinician_discount_pct: Mapped[int] = mapped_column(Integer, default=25)
-last_momo_ref: Mapped[str | None] = mapped_column(String(80), nullable=True)
-expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-holder: Mapped["User"] = relationship(back_populates="insurance_policy")
+    __tablename__ = "micro_insurance_policies"
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id"), unique=True, nullable=False
+    )
+    status: Mapped[str] = mapped_column(String(20), default="ACTIVE")
+    free_student_visits_left: Mapped[int] = mapped_column(Integer, default=2)
+    transport_cover_remaining_ugx: Mapped[int] = mapped_column(
+        Integer, default=150000
+    )
+    clinician_discount_pct: Mapped[int] = mapped_column(Integer, default=25)
+    last_momo_ref: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    holder: Mapped["User"] = relationship(back_populates="insurance_policy")

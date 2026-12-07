@@ -326,75 +326,35 @@ async def unlock_medical_folder(
 async def renew_micro_insurance(
     payload: RenewInsuranceRequest, db: AsyncSession = Depends(get_db)
 ):
-policy_data = wallet_engine.activate_or_renew_subscription(
-user_id=payload.user_id,
-momo_network=payload.momo_network,
-phone_number=payload.phone_number,
-transaction_ref=payload.transaction_ref,
-)
-res = await db.execute(
-select(MicroInsurancePolicy).where(
-MicroInsurancePolicy.user_id == payload.user_id
-)
-)
-existing = res.scalar_one_or_none()
-if existing:
-existing.status = "ACTIVE"
-existing.free_student_visits_left = 2
-existing.transport_cover_remaining_ugx = 150000
-existing.last_momo_ref = payload.transaction_ref
-else:
-db.add(
-MicroInsurancePolicy(
-user_id=payload.user_id,
-status="ACTIVE",
-free_student_visits_left=2,
-transport_cover_remaining_ugx=150000,
-last_momo_ref=payload.transaction_ref,
-expires_at=policy_data["expires_at"],
-)
-)
-await db.commit()
-return policy_data
+    policy_data = wallet_engine.activate_or_renew_subscription(
+        user_id=payload.user_id,
+        momo_network=payload.momo_network,
+        phone_number=payload.phone_number,
+        transaction_ref=payload.transaction_ref,
+    )
+    result = await db.execute(
+        select(MicroInsurancePolicy).where(
+            MicroInsurancePolicy.user_id == payload.user_id
+        )
+    )
+    existing = result.scalar_one_or_none()
 
----
+    if existing:
+        existing.status = "ACTIVE"
+        existing.free_student_visits_left = 2
+        existing.transport_cover_remaining_ugx = 150000
+        existing.last_momo_ref = payload.transaction_ref
+    else:
+        db.add(
+            MicroInsurancePolicy(
+                user_id=payload.user_id,
+                status="ACTIVE",
+                free_student_visits_left=2,
+                transport_cover_remaining_ugx=150000,
+                last_momo_ref=payload.transaction_ref,
+                expires_at=policy_data["expires_at"],
+            )
+        )
 
-### 2. FastAPI Entry Point (`backend/main.py`)
-
-This initializes PostgreSQL + PostGIS on startup, enables CORS so both your **Flutter app** and **React 3-tier admin web panel** can connect cleanly, and registers your consumer routes.
-
-```python
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-
-from database.connection import init_db
-from routes.consumer_routes import router as consumer_router
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    await init_db()
-    yield
-
-
-app = FastAPI(
-    title="CareLink Health & Emergency Dispatch API",
-    version="1.0.0",
-    lifespan=lifespan,
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Restrict to your React Admin & mobile domains in production
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-app.include_router(consumer_router)
-
-
-@app.get("/health")
-async def health_check():
-    return {"status": "online", "service": "CareLink API"}
+    await db.commit()
+    return policy_data
