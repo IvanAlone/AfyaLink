@@ -188,19 +188,16 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // 1. Interactive Map Layer (Replace Container with GoogleMap / FlutterMap later)
           Container(
             width: double.infinity,
             height: double.infinity,
             color: const Color(0xFFE2E8F0),
             child: Stack(
               children: [
-                // Subtle grid lines simulating map streets
                 CustomPaint(size: size, painter: _MapGridPainter()),
-                // Current User Blue Pulse Dot
                 Positioned(
                   left: size.width * 0.48,
-                  top: size.height * 0.36,
+                  top: size.height * 0.28,
                   child: Column(
                     children: [
                       Container(
@@ -232,11 +229,10 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
                     ],
                   ),
                 ),
-                // Distributed Health Center & Shop Pins
                 ..._filteredFacilities.map((facility) {
                   return Positioned(
                     left: size.width * facility.mapX,
-                    top: size.height * facility.mapY,
+                    top: size.height * facility.mapY * 0.72,
                     child: GestureDetector(
                       onTap: () {
                         _showFacilitySheet(facility);
@@ -292,7 +288,6 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
               ],
             ),
           ),
-          // 2. Floating Top Search Bar, Medical Folder Button & Filter Chips
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -333,7 +328,6 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      // Private Biometric Medical Folder Shortcut
                       InkWell(
                         onTap: () {
                           _openScreen(const FolderLockScreen());
@@ -356,7 +350,6 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  // Category Filter Chips
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
@@ -396,171 +389,181 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
               ),
             ),
           ),
-          // 3. Persistent Bottom Action Sheet + Floating Red SOS Trigger
           Align(
             alignment: Alignment.bottomCenter,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Persistent SOS / Live Emergency Video Button
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.emergencyRed,
-                        foregroundColor: Colors.white,
-                        elevation: 6,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: size.height * 0.52,
+                maxWidth: 960,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
                       ),
-                      onPressed: () {
-                        _openScreen(const SosCountdownScreen());
-                      },
-                      icon: const Icon(Icons.emergency_share_rounded, size: 26),
-                      label: const Text(
-                        'REQUEST EMERGENCY HELP',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // Main Consumer Action Panel
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  decoration: const BoxDecoration(
-                    color: AppTheme.cardWhite,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(26),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 14,
-                        offset: Offset(0, -4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Care & Dispatch Services',
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.emergencyRed,
+                            foregroundColor: Colors.white,
+                            elevation: 6,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          onPressed: () {
+                            _openScreen(const SosCountdownScreen());
+                          },
+                          icon: const Icon(
+                            Icons.emergency_share_rounded,
+                            size: 24,
+                          ),
+                          label: const Text(
+                            'REQUEST EMERGENCY HELP',
                             style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.deepNavy,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.4,
                             ),
                           ),
-                          // UGX 5k Micro-Insurance Status Pill
-                          InkWell(
-                            onTap: () {
-                              _openScreen(const MicroInsuranceScreen());
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.primaryTealLight,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Row(
-                                children: [
-                                  Icon(
-                                    Icons.verified_user_rounded,
-                                    size: 14,
-                                    color: AppTheme.primaryTeal,
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Sample UGX 5k plan',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppTheme.primaryTeal,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+                      decoration: const BoxDecoration(
+                        color: AppTheme.cardWhite,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(24),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black12,
+                            blurRadius: 14,
+                            offset: Offset(0, -4),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
-                      GridView.count(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                        childAspectRatio: 2.35,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildActionTile(
-                            title: 'Home Treatment',
-                            subtitle: 'Graduates & Students',
-                            icon: Icons.medical_information_rounded,
-                            color: AppTheme.primaryTeal,
-                            onTap: () {
-                              showModalBottomSheet<void>(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                builder: (_) => const SymptomTriageModal(),
-                              );
-                            },
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Care & Dispatch Services',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.deepNavy,
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  _openScreen(const MicroInsuranceScreen());
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.primaryTealLight,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: const Row(
+                                    children: [
+                                      Icon(
+                                        Icons.verified_user_rounded,
+                                        size: 14,
+                                        color: AppTheme.primaryTeal,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'Sample UGX 5k plan',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppTheme.primaryTeal,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          _buildActionTile(
-                            title: 'Medical Driver',
-                            subtitle: 'Urgent Hospital Pickup',
-                            icon: Icons.local_taxi_rounded,
-                            color: AppTheme.deepNavy,
-                            onTap: () {
-                              _openScreen(const SosCountdownScreen());
-                            },
-                          ),
-                          _buildActionTile(
-                            title: 'Nearest Shop',
-                            subtitle: 'Pharmacies & Supplies',
-                            icon: Icons.storefront_rounded,
-                            color: AppTheme.verifiedGreen,
-                            onTap: () {
-                              setState(() {
-                                _selectedFilter = FacilityType.medicalShop;
-                                _searchController.clear();
-                              });
-                            },
-                          ),
-                          _buildActionTile(
-                            title: 'My Health Folder',
-                            subtitle: 'Records & Family IDs',
-                            icon: Icons.lock_person_rounded,
-                            color: AppTheme.warningAmber,
-                            onTap: () {
-                              _openScreen(const FolderLockScreen());
-                            },
+                          const SizedBox(height: 10),
+                          GridView(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                const SliverGridDelegateWithMaxCrossAxisExtent(
+                                  maxCrossAxisExtent: 340,
+                                  mainAxisExtent: 68,
+                                  mainAxisSpacing: 8,
+                                  crossAxisSpacing: 8,
+                                ),
+                            children: [
+                              _buildActionTile(
+                                title: 'Home Treatment',
+                                subtitle: 'Graduates & Students',
+                                icon: Icons.medical_information_rounded,
+                                color: AppTheme.primaryTeal,
+                                onTap: () {
+                                  showModalBottomSheet<void>(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    backgroundColor: Colors.transparent,
+                                    builder: (_) => const SymptomTriageModal(),
+                                  );
+                                },
+                              ),
+                              _buildActionTile(
+                                title: 'Medical Driver',
+                                subtitle: 'Urgent Hospital Pickup',
+                                icon: Icons.local_taxi_rounded,
+                                color: AppTheme.deepNavy,
+                                onTap: () {
+                                  _openScreen(const SosCountdownScreen());
+                                },
+                              ),
+                              _buildActionTile(
+                                title: 'Nearest Shop',
+                                subtitle: 'Pharmacies & Supplies',
+                                icon: Icons.storefront_rounded,
+                                color: AppTheme.verifiedGreen,
+                                onTap: () {
+                                  setState(() {
+                                    _selectedFilter = FacilityType.medicalShop;
+                                    _searchController.clear();
+                                  });
+                                },
+                              ),
+                              _buildActionTile(
+                                title: 'My Health Folder',
+                                subtitle: 'Records & Family IDs',
+                                icon: Icons.lock_person_rounded,
+                                color: AppTheme.warningAmber,
+                                onTap: () {
+                                  _openScreen(const FolderLockScreen());
+                                },
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],
@@ -595,7 +598,7 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: AppTheme.surfaceBg,
           borderRadius: BorderRadius.circular(14),
