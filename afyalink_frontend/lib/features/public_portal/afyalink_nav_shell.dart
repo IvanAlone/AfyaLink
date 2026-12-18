@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../users/home_map/unified_map_screen.dart';
-import 'public_clearance_screen.dart';
 import 'modern_home_hub.dart';
 import 'doctors_advice_hub.dart';
 import 'pharmacy_safeboda_hub.dart';
@@ -8,178 +7,73 @@ import 'insurance_subscription_hub.dart';
 import 'careers_partners_hub.dart';
 
 class AfyaLinkMasterShell extends StatefulWidget {
-  final String userRole;
-  const AfyaLinkMasterShell({super.key, required this.userRole});
-
+  final String userName;
+  final String userEmail;
+  final VoidCallback onLogout;
+  const AfyaLinkMasterShell({
+    super.key,
+    required this.userName,
+    required this.userEmail,
+    required this.onLogout,
+  });
   @override
   State<AfyaLinkMasterShell> createState() => _AfyaLinkMasterShellState();
 }
 
 class _AfyaLinkMasterShellState extends State<AfyaLinkMasterShell> {
-  late int _currentIndex;
+  int _currentIndex = 0;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final List<Map<String, dynamic>> _navItems = [
     {
-      'label': 'Home & SOS',
+      'label': 'Home',
       'icon': Icons.dashboard_outlined,
       'activeIcon': Icons.dashboard_rounded,
     },
     {
-      'label': 'Live Map',
-      'icon': Icons.explore_outlined,
-      'activeIcon': Icons.explore_rounded,
+      'label': 'Emergencies',
+      'icon': Icons.emergency_outlined,
+      'activeIcon': Icons.emergency_rounded,
     },
     {
-      'label': 'Doctors & Advice',
+      'label': 'Doctors',
       'icon': Icons.video_call_outlined,
       'activeIcon': Icons.video_call_rounded,
     },
     {
-      'label': 'Pharmacy & SafeBoda',
+      'label': 'Pharmacy',
       'icon': Icons.local_pharmacy_outlined,
       'activeIcon': Icons.local_pharmacy_rounded,
     },
     {
-      'label': 'Insurance Plans',
+      'label': 'Insurance',
       'icon': Icons.shield_outlined,
       'activeIcon': Icons.shield_rounded,
     },
     {
-      'label': 'Careers & Partners',
+      'label': 'Careers',
       'icon': Icons.work_outline_rounded,
       'activeIcon': Icons.work_rounded,
     },
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.userRole == 'Part-Time Doctor') {
-      _currentIndex = 2;
-    } else if (widget.userRole == 'Service Provider') {
-      _currentIndex = 5;
-    } else {
-      _currentIndex = 0;
-    }
-  }
-
-  void _openEmergencyDispatchSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(
-                    Icons.emergency_share_rounded,
-                    color: Color(0xFFD32F2F),
-                    size: 30,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Rapid Emergency Ambulance',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        'GPS Locked: Namugongo Division, Kampala',
-                        style: TextStyle(color: Colors.black54, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF5F5),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.red.shade200),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Nearest Verified Unit: St. Francis Ambulance (5 mins)',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 6),
-                  Text('Affordable Flat Tariff: UGX 35,000'),
-                  Text(
-                    'Insurance Coverage: 100% Covered under AfyaFamily Gold',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFD32F2F),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    backgroundColor: Color(0xFFD32F2F),
-                    content: Text(
-                      'SOS Dispatched! Ambulance UBJ 412K is heading to your GPS pin.',
-                    ),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.sos_rounded),
-              label: const Text(
-                'CONFIRM AMBULANCE DISPATCH',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  void _openEmergencyDispatch() => setState(() => _currentIndex = 1);
+  void _goTo(int index) {
+    setState(() => _currentIndex = index);
+    if (_scaffoldKey.currentState?.isDrawerOpen ?? false)
+      Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final bool isWideScreen = MediaQuery.of(context).size.width >= 850;
-
+    final bool isWide = MediaQuery.of(context).size.width >= 850;
     final List<Widget> pages = [
       ModernHomeHub(
-        userRole: widget.userRole,
-        onNavigate: (index) => setState(() => _currentIndex = index),
-        onEmergencyTap: _openEmergencyDispatchSheet,
+        userName: widget.userName,
+        userEmail: widget.userEmail,
+        onNavigate: (i) => setState(() => _currentIndex = i),
+        onEmergencyTap: _openEmergencyDispatch,
+        onLogout: widget.onLogout,
       ),
       const UnifiedMapScreen(),
       const DoctorsAndAdviceHub(),
@@ -187,12 +81,24 @@ class _AfyaLinkMasterShellState extends State<AfyaLinkMasterShell> {
       const InsuranceSubscriptionHub(),
       const CareersAndPartnersHub(),
     ];
-
     return Scaffold(
+      key: _scaffoldKey,
+      drawer: isWide ? null : _buildDrawer(),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.white,
+        automaticallyImplyLeading: false,
+        leading: isWide
+            ? null
+            : IconButton(
+                icon: const Icon(
+                  Icons.menu_rounded,
+                  color: Color(0xFF0F172A),
+                  size: 26,
+                ),
+                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+              ),
         title: Row(
           children: [
             Container(
@@ -217,18 +123,25 @@ class _AfyaLinkMasterShellState extends State<AfyaLinkMasterShell> {
               ),
             ),
             const SizedBox(width: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE0F2F1),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                widget.userRole,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF00796B),
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE0F2F1),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  widget.userName.isEmpty ? 'Welcome' : widget.userName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF00796B),
+                  ),
                 ),
               ),
             ),
@@ -242,7 +155,7 @@ class _AfyaLinkMasterShellState extends State<AfyaLinkMasterShell> {
                 backgroundColor: const Color(0xFFD32F2F),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
               ),
-              onPressed: _openEmergencyDispatchSheet,
+              onPressed: _openEmergencyDispatch,
               icon: const Icon(Icons.emergency_rounded, size: 18),
               label: const Text(
                 'SOS',
@@ -251,91 +164,16 @@ class _AfyaLinkMasterShellState extends State<AfyaLinkMasterShell> {
             ),
           ),
           IconButton(
-            tooltip: 'Switch Clearance Level',
+            tooltip: 'Logout',
             icon: const Icon(Icons.logout_rounded, color: Color(0xFF475569)),
-            onPressed: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const PublicClearancePortalScreen(),
-                ),
-              );
-            },
+            onPressed: widget.onLogout,
           ),
           const SizedBox(width: 8),
         ],
       ),
-      drawer: isWideScreen
-          ? null
-          : Drawer(
-              backgroundColor: Colors.white,
-              child: SafeArea(
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      width: double.infinity,
-                      color: const Color(0xFF00796B),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'AfyaLink Menu',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Signed in as ${widget.userRole}',
-                            style: const TextStyle(color: Colors.white70),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: _navItems.length,
-                        itemBuilder: (context, index) {
-                          final item = _navItems[index];
-                          final bool selected = _currentIndex == index;
-                          return ListTile(
-                            selected: selected,
-                            selectedTileColor: const Color(0xFFE0F2F1),
-                            leading: Icon(
-                              selected ? item['activeIcon'] : item['icon'],
-                              color: selected
-                                  ? const Color(0xFF00796B)
-                                  : Colors.black54,
-                            ),
-                            title: Text(
-                              item['label'],
-                              style: TextStyle(
-                                fontWeight: selected
-                                    ? FontWeight.bold
-                                    : FontWeight.w500,
-                                color: selected
-                                    ? const Color(0xFF00796B)
-                                    : Colors.black87,
-                              ),
-                            ),
-                            onTap: () {
-                              setState(() => _currentIndex = index);
-                              Navigator.pop(context);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
       body: Row(
         children: [
-          if (isWideScreen)
+          if (isWide)
             NavigationRail(
               extended: MediaQuery.of(context).size.width >= 1150,
               backgroundColor: Colors.white,
@@ -361,27 +199,265 @@ class _AfyaLinkMasterShellState extends State<AfyaLinkMasterShell> {
           Expanded(child: pages[_currentIndex]),
         ],
       ),
-      bottomNavigationBar: isWideScreen
-          ? null
-          : NavigationBar(
-              selectedIndex: _currentIndex,
-              backgroundColor: Colors.white,
-              indicatorColor: const Color(0xFFE0F2F1),
-              onDestinationSelected: (index) =>
-                  setState(() => _currentIndex = index),
-              destinations: _navItems
-                  .map(
-                    (item) => NavigationDestination(
-                      icon: Icon(item['icon']),
-                      selectedIcon: Icon(
-                        item['activeIcon'],
-                        color: const Color(0xFF00796B),
-                      ),
-                      label: item['label'].toString().split(' ').first,
-                    ),
-                  )
-                  .toList(),
+    );
+  }
+
+  Widget _buildDrawer() {
+    return Drawer(
+      backgroundColor: Colors.white,
+      width: 290,
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF00695C), Color(0xFF0277BD)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
             ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.local_hospital_rounded,
+                        color: Color(0xFF00796B),
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'AfyaLink',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20,
+                            ),
+                          ),
+                          Text(
+                            'Your Health, Connected',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: Colors.white,
+                        child: Text(
+                          widget.userName.isEmpty
+                              ? 'A'
+                              : widget.userName[0].toUpperCase(),
+                          style: const TextStyle(
+                            color: Color(0xFF00796B),
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Welcome Back',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                              ),
+                            ),
+                            Text(
+                              widget.userName.isEmpty
+                                  ? 'AfyaLink User'
+                                  : widget.userName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                            Text(
+                              widget.userEmail,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF69F0AE),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          '● ONLINE',
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF00695C),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 6, 20, 8),
+                  child: Text(
+                    'MENU',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.black38,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ),
+                ...List.generate(_navItems.length, (int index) {
+                  final item = _navItems[index];
+                  bool selected = _currentIndex == index;
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
+                    child: Material(
+                      color: selected
+                          ? const Color(0xFFE0F2F1)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      child: ListTile(
+                        leading: Icon(
+                          selected ? item['activeIcon'] : item['icon'],
+                          color: selected
+                              ? const Color(0xFF00796B)
+                              : Colors.black54,
+                        ),
+                        title: Text(
+                          item['label'],
+                          style: TextStyle(
+                            fontWeight: selected
+                                ? FontWeight.w900
+                                : FontWeight.w600,
+                            color: selected
+                                ? const Color(0xFF00796B)
+                                : Colors.black87,
+                          ),
+                        ),
+                        trailing: selected
+                            ? const Icon(
+                                Icons.chevron_right_rounded,
+                                color: Color(0xFF00796B),
+                                size: 18,
+                              )
+                            : null,
+                        onTap: () => _goTo(index),
+                      ),
+                    ),
+                  );
+                }),
+                const Divider(height: 24),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
+                  child: Material(
+                    color: const Color(0xFFFFEBEE),
+                    borderRadius: BorderRadius.circular(12),
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.emergency_rounded,
+                        color: Color(0xFFD32F2F),
+                      ),
+                      title: const Text(
+                        'Emergency SOS',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFFD32F2F),
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Ambulance in 8 mins',
+                        style: TextStyle(fontSize: 11, color: Colors.black54),
+                      ),
+                      onTap: () {
+                        Navigator.pop(context);
+                        _openEmergencyDispatch();
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF475569),
+                      side: BorderSide(color: Colors.grey.shade300),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: widget.onLogout,
+                    icon: const Icon(Icons.logout_rounded, size: 18),
+                    label: const Text('Logout'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'AfyaLink • v1.0.0 • Trusted & Verified',
+                  style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

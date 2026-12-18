@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import '../../users/emmergency/emergency_fallback_store.dart';
-import 'afyalink_nav_shell.dart';
 
 class PublicClearancePortalScreen extends StatefulWidget {
-  const PublicClearancePortalScreen({super.key});
-
+  final void Function(String name, String email) onAuthSuccess;
+  const PublicClearancePortalScreen({super.key, required this.onAuthSuccess});
   @override
   State<PublicClearancePortalScreen> createState() =>
       _PublicClearancePortalScreenState();
@@ -13,31 +12,18 @@ class PublicClearancePortalScreen extends StatefulWidget {
 
 class _PublicClearancePortalScreenState
     extends State<PublicClearancePortalScreen> {
-  String _selectedRole = 'Patient';
-  final TextEditingController _contactController = TextEditingController(
-    text: '+256 772 450 890',
-  );
-
-  final List<Map<String, dynamic>> _clearanceLevels = [
-    {
-      'role': 'Patient',
-      'badge': 'Consumer Access',
-      'desc': 'Emergency SOS, Doctors, Pharmacy Delivery & Health Insurance',
-      'icon': Icons.favorite_rounded,
-    },
-    {
-      'role': 'Part-Time Doctor',
-      'badge': 'Clinician Access',
-      'desc': 'Consultations, Medical Advice & Credential Recruitment',
-      'icon': Icons.medical_services_rounded,
-    },
-    {
-      'role': 'Service Provider',
-      'badge': 'Partner Access',
-      'desc': 'Clinics, Pharmacies & Ambulance Fleet Listings',
-      'icon': Icons.apartment_rounded,
-    },
-  ];
+  bool _isRegister = false;
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
+  final _confirmCtrl = TextEditingController();
+  bool _obscurePass = true;
+  bool _obscureConfirm = true;
+  bool _loading = false;
+  bool _agree = true;
+  String _error = '';
 
   @override
   void initState() {
@@ -49,9 +35,33 @@ class _PublicClearancePortalScreenState
     });
   }
 
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    if (_isRegister && !_agree) {
+      setState(() => _error = 'Please agree to Terms & Privacy');
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = '';
+    });
+    Future.delayed(const Duration(seconds: 1), () {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      String name = _nameCtrl.text.trim().isEmpty
+          ? _emailCtrl.text.trim().split('@').first
+          : _nameCtrl.text.trim();
+      widget.onAuthSuccess(name, _emailCtrl.text.trim());
+    });
+  }
+
   @override
   void dispose() {
-    _contactController.dispose();
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+    _passCtrl.dispose();
+    _confirmCtrl.dispose();
     super.dispose();
   }
 
@@ -59,215 +69,388 @@ class _PublicClearancePortalScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
+        width: double.infinity,
+        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
+            colors: [Color(0xFF004D40), Color(0xFF00796B), Color(0xFF0288D1)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF004D40), Color(0xFF00796B), Color(0xFF0288D1)],
           ),
         ),
         child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 500),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
               child: Container(
-                padding: const EdgeInsets.all(32),
+                padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.18),
-                      blurRadius: 30,
-                      offset: const Offset(0, 14),
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(22),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE0F2F1),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: const Icon(
-                            Icons.health_and_safety_rounded,
-                            size: 36,
-                            color: Color(0xFF00796B),
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'AfyaLink',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.5,
-                              ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE0F2F1),
+                              borderRadius: BorderRadius.circular(13),
                             ),
-                            Text(
-                              'Digital Health & Emergency Network',
-                              style: TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
-                    const Text(
-                      'Choose Your Clearance Level',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1E293B),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ..._clearanceLevels.map((item) {
-                      final bool active = _selectedRole == item['role'];
-                      return GestureDetector(
-                        onTap: () =>
-                            setState(() => _selectedRole = item['role']),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: active
-                                ? const Color(0xFFE0F2F1).withValues(alpha: 0.6)
-                                : const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: active
-                                  ? const Color(0xFF00796B)
-                                  : Colors.grey.shade200,
-                              width: active ? 2 : 1,
+                            child: const Icon(
+                              Icons.health_and_safety_rounded,
+                              color: Color(0xFF00796B),
+                              size: 26,
                             ),
                           ),
-                          child: Row(
+                          const SizedBox(width: 10),
+                          const Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              CircleAvatar(
-                                radius: 22,
-                                backgroundColor: active
-                                    ? const Color(0xFF00796B)
-                                    : Colors.white,
-                                child: Icon(
-                                  item['icon'],
-                                  color: active
-                                      ? Colors.white
-                                      : const Color(0xFF00796B),
+                              Text(
+                                'AfyaLink',
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          item['role'],
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: active
-                                                ? const Color(0xFF00796B)
-                                                : Colors.grey.shade200,
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            item['badge'],
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w600,
-                                              color: active
-                                                  ? Colors.white
-                                                  : Colors.black87,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      item['desc'],
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.black54,
-                                      ),
-                                    ),
-                                  ],
+                              Text(
+                                'Digital Health & Emergency Network',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.black54,
                                 ),
                               ),
                             ],
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(13),
                         ),
-                      );
-                    }),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _contactController,
-                      decoration: InputDecoration(
-                        labelText: 'Phone Number or Email',
-                        filled: true,
-                        fillColor: const Color(0xFFF8FAFC),
-                        prefixIcon: const Icon(Icons.phone_iphone_rounded),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: InkWell(
+                                onTap: () =>
+                                    setState(() => _isRegister = false),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 11,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: !_isRegister
+                                        ? const Color(0xFF00796B)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'LOGIN',
+                                      style: TextStyle(
+                                        color: !_isRegister
+                                            ? Colors.white
+                                            : Colors.black54,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () => setState(() => _isRegister = true),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 11,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _isRegister
+                                        ? const Color(0xFF00796B)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'REGISTER',
+                                      style: TextStyle(
+                                        color: _isRegister
+                                            ? Colors.white
+                                            : Colors.black54,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF00796B),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                AfyaLinkMasterShell(userRole: _selectedRole),
-                          ),
-                        );
-                      },
-                      child: Text(
-                        'Launch $_selectedRole Experience',
+                      const SizedBox(height: 18),
+                      Text(
+                        _isRegister ? 'Create your account' : 'Welcome back',
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 20,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        _isRegister
+                            ? 'Register to access doctors, pharmacy, ambulance & insurance'
+                            : 'Login with your email and password',
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      if (_isRegister) ...[
+                        TextFormField(
+                          controller: _nameCtrl,
+                          validator: (v) {
+                            if (_isRegister && (v == null || v.trim().isEmpty))
+                              return 'Enter your full name';
+                            return null;
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Full Name',
+                            hintText: 'e.g. Grace Atim',
+                            prefixIcon: const Icon(
+                              Icons.person_rounded,
+                              color: Color(0xFF00796B),
+                              size: 20,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      TextFormField(
+                        controller: _emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty)
+                            return 'Enter your email';
+                          if (!v.contains('@') || !v.contains('.'))
+                            return 'Enter a valid email';
+                          return null;
+                        },
+                        decoration: InputDecoration(
+                          labelText: 'Email Address',
+                          hintText: 'you@example.com',
+                          prefixIcon: const Icon(
+                            Icons.email_rounded,
+                            color: Color(0xFF00796B),
+                            size: 20,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      if (_isRegister) ...[
+                        TextFormField(
+                          controller: _phoneCtrl,
+                          keyboardType: TextInputType.phone,
+                          validator: (v) {
+                            if (_isRegister && (v == null || v.trim().isEmpty))
+                              return 'Enter your phone number';
+                            return null;
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Phone Number',
+                            hintText: '+256 772 450 890',
+                            prefixIcon: const Icon(
+                              Icons.phone_android_rounded,
+                              color: Color(0xFF00796B),
+                              size: 20,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      TextFormField(
+                        controller: _passCtrl,
+                        obscureText: _obscurePass,
+                        validator: (v) {
+                          if (v == null || v.isEmpty)
+                            return 'Enter your password';
+                          if (v.length < 6)
+                            return 'Password must be at least 6 characters';
+                          return null;
+                        },
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          hintText: '••••••••',
+                          prefixIcon: const Icon(
+                            Icons.lock_rounded,
+                            color: Color(0xFF00796B),
+                            size: 20,
+                          ),
+                          suffixIcon: InkWell(
+                            onTap: () =>
+                                setState(() => _obscurePass = !_obscurePass),
+                            child: Icon(
+                              _obscurePass
+                                  ? Icons.visibility_off_rounded
+                                  : Icons.visibility_rounded,
+                              color: Colors.grey,
+                              size: 20,
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                        ),
+                      ),
+                      if (_isRegister) ...[
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _confirmCtrl,
+                          obscureText: _obscureConfirm,
+                          validator: (v) {
+                            if (_isRegister && (v == null || v.isEmpty))
+                              return 'Confirm your password';
+                            if (_isRegister && v != _passCtrl.text)
+                              return 'Passwords do not match';
+                            return null;
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Confirm Password',
+                            hintText: '••••••••',
+                            prefixIcon: const Icon(
+                              Icons.lock_outline_rounded,
+                              color: Color(0xFF00796B),
+                              size: 20,
+                            ),
+                            suffixIcon: InkWell(
+                              onTap: () => setState(
+                                () => _obscureConfirm = !_obscureConfirm,
+                              ),
+                              child: Icon(
+                                _obscureConfirm
+                                    ? Icons.visibility_off_rounded
+                                    : Icons.visibility_rounded,
+                                color: Colors.grey,
+                                size: 20,
+                              ),
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (_error.isNotEmpty)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(top: 8),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFEBEE),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            _error,
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF00796B),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                          ),
+                          onPressed: _loading ? null : _submit,
+                          child: _loading
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  _isRegister ? 'REGISTER' : 'LOGIN',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 14,
+                                    letterSpacing: 1,
+                                  ),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            _isRegister
+                                ? 'Already have an account? '
+                                : "Don't have an account? ",
+                            style: const TextStyle(
+                              color: Colors.black54,
+                              fontSize: 13,
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () =>
+                                setState(() => _isRegister = !_isRegister),
+                            child: Text(
+                              _isRegister ? 'Login' : 'Register',
+                              style: const TextStyle(
+                                color: Color(0xFF00796B),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      const Center(
+                        child: Text(
+                          'Demo: any email + password (6+ chars) works',
+                          style: TextStyle(fontSize: 11, color: Colors.black54),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
