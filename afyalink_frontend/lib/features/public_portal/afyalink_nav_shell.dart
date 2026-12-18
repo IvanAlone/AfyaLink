@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../users/home_map/unified_map_screen.dart';
-import 'modern_home_hub.dart';
-import 'doctors_advice_hub.dart';
-import 'pharmacy_safeboda_hub.dart';
-import 'insurance_subscription_hub.dart';
-import 'careers_partners_hub.dart';
+import 'home/modern_home_hub.dart';
+import 'doctors/doctors_advice_hub.dart';
+import 'pharmacy/pharmacy_safeboda_hub.dart';
+import 'insurance/insurance_subscription_hub.dart';
+import 'careers/careers_partners_hub.dart';
 
 class AfyaLinkMasterShell extends StatefulWidget {
   final String userName;
