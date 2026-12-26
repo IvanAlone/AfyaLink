@@ -1,1280 +1,312 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class DoctorModel {
-  final String name;
-  final String specialty;
-  final String mode;
-  final String district;
-  final String phone;
-  final String status;
-  final String about;
-  final int fee;
-  final double rating;
-  final int years;
-  final String initials;
-  final Color color;
-  const DoctorModel({
-    required this.name,
-    required this.specialty,
-    required this.mode,
-    required this.district,
-    required this.phone,
-    required this.status,
-    required this.about,
-    required this.fee,
-    required this.rating,
-    required this.years,
-    required this.initials,
-    required this.color,
-  });
+typedef DoctorsAndAdviceHub = DoctorsAdviceScreen;
+
+class DoctorsAdviceScreen extends StatefulWidget {
+  const DoctorsAdviceScreen({super.key});
+  @override State<DoctorsAdviceScreen> createState() => _DoctorsAdviceScreenState();
 }
 
-class DoctorsAndAdviceHub extends StatefulWidget {
-  const DoctorsAndAdviceHub({super.key});
-  @override
-  State<DoctorsAndAdviceHub> createState() => _DoctorsAndAdviceHubState();
-}
-
-class _DoctorsAndAdviceHubState extends State<DoctorsAndAdviceHub> {
-  bool _partTimeAvailable = true;
-  final TextEditingController _searchController = TextEditingController();
+class _DoctorsAdviceScreenState extends State<DoctorsAdviceScreen> {
+  int _tab = 0;
   String _filter = 'All';
-  String _selectedDate = 'Today';
-  String _selectedTime = '10:00 AM';
-  String _payMethod = 'MTN MoMo';
-  String _selectedTab = 'Doctors';
-
-  final List<DoctorModel> _doctors = const [
-    DoctorModel(
-      name: 'Dr. Grace Nanteza',
-      specialty: 'General Practitioner',
-      mode: 'Video Advice & Clinic Meet-Up',
-      district: 'Kampala',
-      phone: '0772000001',
-      status: 'Online Now',
-      about:
-          'General medicine, malaria, typhoid, BP, diabetes, fever, infections.',
-      fee: 25000,
-      rating: 4.9,
-      years: 8,
-      initials: 'GN',
-      color: Color(0xFF00796B),
-    ),
-    DoctorModel(
-      name: 'Dr. Peter Okello',
-      specialty: 'Pediatrician',
-      mode: 'Physical Meet-Up • Kampala',
-      district: 'Kampala',
-      phone: '0772000002',
-      status: 'Available Today',
-      about: 'Children 0-12 years, fever, cough, nutrition, immunization.',
-      fee: 40000,
-      rating: 5.0,
-      years: 10,
-      initials: 'PO',
-      color: Color(0xFF0288D1),
-    ),
-    DoctorModel(
-      name: 'Dr. Amina Hassan',
-      specialty: 'OB-GYN Specialist',
-      mode: 'Teleconsultation & Home Visit',
-      district: 'Kampala',
-      phone: '0772000003',
-      status: 'Online Now',
-      about: 'Antenatal, family planning, women health, maternity advice.',
-      fee: 45000,
-      rating: 4.9,
-      years: 12,
-      initials: 'AH',
-      color: Color(0xFF7B1FA2),
-    ),
-    DoctorModel(
-      name: 'Dr. Amanya',
-      specialty: 'General / Emergency',
-      mode: 'Video Advice & Clinic Meet-Up',
-      district: 'Kampala',
-      phone: '0772000004',
-      status: 'Online Now',
-      about: 'Emergency triage, first aid, general medicine, referral.',
-      fee: 20000,
-      rating: 4.8,
-      years: 7,
-      initials: 'AM',
-      color: Color(0xFFD32F2F),
-    ),
-    DoctorModel(
-      name: 'Dr. Kato Christopher',
-      specialty: 'General',
-      mode: 'Clinic Meet-Up',
-      district: 'Busia',
-      phone: '0788506864',
-      status: 'On Call',
-      about: 'General clinic, fever, infections, wound care.',
-      fee: 15000,
-      rating: 4.8,
-      years: 6,
-      initials: 'KC',
-      color: Color(0xFF2E7D32),
-    ),
-    DoctorModel(
-      name: 'Dr. Katwiira Ambrose',
-      specialty: 'General',
-      mode: 'Clinic Meet-Up',
-      district: 'Kyotera',
-      phone: '0772591417',
-      status: 'On Call',
-      about: 'General health, child health, chronic care.',
-      fee: 15000,
-      rating: 4.7,
-      years: 9,
-      initials: 'KA',
-      color: Color(0xFF00796B),
-    ),
-    DoctorModel(
-      name: 'Dr. Kawooya Sulaiman',
-      specialty: 'General',
-      mode: 'Video Advice',
-      district: 'Masaka',
-      phone: '0481421433',
-      status: 'On Call',
-      about: 'Diabetes, hypertension, general medicine.',
-      fee: 18000,
-      rating: 4.8,
-      years: 11,
-      initials: 'KS',
-      color: Color(0xFF0288D1),
-    ),
-    DoctorModel(
-      name: 'Dr. Mirembe',
-      specialty: "Women's Health",
-      mode: 'Teleconsultation',
-      district: 'Mbarara',
-      phone: '0772000005',
-      status: 'On Call',
-      about: 'Antenatal, family planning, women health.',
-      fee: 20000,
-      rating: 4.9,
-      years: 8,
-      initials: 'MR',
-      color: Color(0xFF7B1FA2),
-    ),
-    DoctorModel(
-      name: 'Dr. Okello',
-      specialty: 'Trauma / First Aid',
-      mode: 'Emergency Meet-Up',
-      district: 'Gulu',
-      phone: '0772000006',
-      status: 'On Call',
-      about: 'Accidents, fractures, bleeding, first aid.',
-      fee: 25000,
-      rating: 4.8,
-      years: 9,
-      initials: 'OK',
-      color: Color(0xFFFF6D00),
-    ),
-    DoctorModel(
-      name: 'Dr. Ssemwanga',
-      specialty: 'Dental Emergency',
-      mode: 'Clinic Meet-Up',
-      district: 'Kampala',
-      phone: '0772000007',
-      status: 'Online Now',
-      about: 'Tooth pain, swelling, dental emergency.',
-      fee: 20000,
-      rating: 4.7,
-      years: 7,
-      initials: 'SS',
-      color: Color(0xFF5D4037),
-    ),
+  String _search = '';
+  String? _hovered;
+  final Set<String> _saved = {};
+  final Set<String> _going = {};
+  String? _revealedPhone;
+  String? _revealedWhatsApp;
+  final TextEditingController _searchController = TextEditingController();
+  @override void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+  final List<Map<String, dynamic>> _doctors = [
+    {'name':'Dr. Sarah Nakato','type':'Licensed','title':'General Practitioner','council':'UMDPC','apl':'APL-2026-1042','rate':50000,'rating':4.9,'area':'Kasangati','phone':'+256772450890','services':'Home Visit, Diagnosis, Prescription, IV Fluids','triage':true,'supervisor':true,'available':true},
+    {'name':'Dr. Brian Ochieng','type':'Licensed','title':'Emergency Physician','council':'UMDPC','apl':'APL-2026-2210','rate':70000,'rating':4.8,'area':'Kampala','phone':'+256782610502','services':'Emergency Triage, Home Visit, Trauma Care','triage':true,'supervisor':true,'available':true},
+    {'name':'Nurse Grace Namuli','type':'Licensed','title':'Registered Nurse / Midwife','council':'UNMC','apl':'APL-2026-3318','rate':35000,'rating':4.9,'area':'Namugongo','phone':'+256701442819','services':'Maternity, Wound Care, IV, Postnatal','triage':false,'supervisor':true,'available':true},
+    {'name':'Clinical Officer David Mukasa','type':'Licensed','title':'Clinical Officer','council':'AHPC','apl':'APL-2026-1187','rate':30000,'rating':4.7,'area':'Wakiso','phone':'+256772901334','services':'Home Visit, Malaria, BP / Sugar Check','triage':true,'supervisor':false,'available':false},
+    {'name':'Aisha Nansubuga','type':'Student','title':'Medical Student, Year 4','council':'Makerere','apl':'Student ID MED/21/441','rate':15000,'rating':4.8,'area':'Kasangati','phone':'+256750111222','services':'Vitals, First Aid, Companionship, Supervised Support','triage':false,'supervisor':false,'available':true},
+    {'name':'Peter Ssempijja','type':'Student','title':'Nursing Student, Year 3','council':'Nursing School','apl':'Student ID NUR/22/108','rate':20000,'rating':4.6,'area':'Kira','phone':'+256751333444','services':'Vitals, Dressing Support, Elderly Companionship','triage':false,'supervisor':false,'available':true},
   ];
-
-  List<DoctorModel> get _filtered {
-    List<DoctorModel> list = [];
-    for (final d in _doctors) {
-      bool matchFilter = true;
-      if (_filter == 'General') {
-        matchFilter =
-            d.specialty.contains('General') ||
-            d.specialty.contains('Practitioner');
-      }
-      if (_filter == 'Children') {
-        matchFilter = d.specialty.contains('Pediatrician');
-      }
-      if (_filter == 'Women') {
-        matchFilter =
-            d.specialty.contains('OB-GYN') || d.specialty.contains('Women');
-      }
-      if (_filter == 'Dental') {
-        matchFilter = d.specialty.contains('Dental');
-      }
-      if (_filter == 'Emergency') {
-        matchFilter =
-            d.specialty.contains('Emergency') || d.specialty.contains('Trauma');
-      }
-      bool matchSearch = true;
-      if (_searchController.text.isNotEmpty) {
-        String q = _searchController.text.toLowerCase();
-        matchSearch =
-            d.name.toLowerCase().contains(q) ||
-            d.specialty.toLowerCase().contains(q) ||
-            d.district.toLowerCase().contains(q);
-      }
-      if (matchFilter && matchSearch) {
-        list.add(d);
-      }
-    }
-    return list;
-  }
-
-  Future<void> _call(String phone) async {
-    final Uri uri = Uri.parse('tel:$phone');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    }
-  }
-
-  Future<void> _whatsapp(DoctorModel d) async {
-    String text = Uri.encodeComponent(
-      'Hello ${d.name}, I am AfyaLink patient from ${d.district}. I need medical help.',
-    );
-    String clean = d.phone.replaceAll(' ', '').replaceAll('-', '');
-    String num = clean;
-    if (clean.startsWith('+256')) {
-      num = clean.substring(1);
-    } else if (clean.startsWith('0')) {
-      num = '256' + clean.substring(1);
-    }
-    final Uri uri = Uri.parse('https://wa.me/$num?text=$text');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
-
-  void _openBookSheet(DoctorModel d) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (BuildContext ctx) {
-        return StatefulBuilder(
-          builder: (BuildContext ctx2, Function setSheet) {
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx2).viewInsets.bottom,
-                left: 18,
-                right: 18,
-                top: 16,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 26,
-                        backgroundColor: d.color,
-                        child: Text(
-                          d.initials,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Book ${d.name}',
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              '${d.specialty} • ${d.district} • ${d.rating} • ${d.years} yrs • UGX ${d.fee}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE0F2F1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(d.about, style: const TextStyle(fontSize: 13)),
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Choose Date',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    children: ['Today', 'Tomorrow', 'Sat', 'Sun'].map((
-                      String e,
-                    ) {
-                      return ChoiceChip(
-                        label: Text(e),
-                        selected: _selectedDate == e,
-                        selectedColor: const Color(0xFF00796B),
-                        labelStyle: TextStyle(
-                          color: _selectedDate == e
-                              ? Colors.white
-                              : Colors.black,
-                        ),
-                        onSelected: (_) {
-                          setSheet(() {
-                            _selectedDate = e;
-                          });
-                        },
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Choose Time',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    children:
-                        [
-                          '09:00 AM',
-                          '10:00 AM',
-                          '12:00 PM',
-                          '02:00 PM',
-                          '04:00 PM',
-                          '06:00 PM',
-                        ].map((String e) {
-                          return ChoiceChip(
-                            label: Text(e),
-                            selected: _selectedTime == e,
-                            selectedColor: const Color(0xFF00796B),
-                            labelStyle: TextStyle(
-                              color: _selectedTime == e
-                                  ? Colors.white
-                                  : Colors.black,
-                            ),
-                            onSelected: (_) {
-                              setSheet(() {
-                                _selectedTime = e;
-                              });
-                            },
-                          );
-                        }).toList(),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Pay With',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _payChip(
-                          'MTN MoMo',
-                          _payMethod == 'MTN MoMo',
-                          () {
-                            setSheet(() {
-                              _payMethod = 'MTN MoMo';
-                            });
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _payChip(
-                          'Airtel Money',
-                          _payMethod == 'Airtel Money',
-                          () {
-                            setSheet(() {
-                              _payMethod = 'Airtel Money';
-                            });
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF00796B),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(ctx2);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Booked ${d.name} • $_selectedDate $_selectedTime • Pay UGX ${d.fee} via $_payMethod',
-                          ),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
-                    },
-                    child: Text(
-                      'CONFIRM BOOKING • UGX ${d.fee} VIA $_payMethod',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(ctx2);
-                      _call(d.phone);
-                    },
-                    icon: const Icon(
-                      Icons.call_rounded,
-                      color: Color(0xFF00796B),
-                    ),
-                    label: const Text(
-                      'CALL NOW INSTEAD',
-                      style: TextStyle(
-                        color: Color(0xFF00796B),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _payChip(String label, bool selected, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? const Color(0xFFFFCC00) : Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected ? const Color(0xFFFFCC00) : Colors.grey.shade300,
-            width: 2,
-          ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
-    );
-  }
-
-  Widget _adviceCard(String title, String desc, Color color) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(Icons.medical_services_rounded, color: color),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  desc,
-                  style: const TextStyle(fontSize: 13, color: Colors.black54),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _topStat(String value, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 15,
-            ),
-          ),
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white70, fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _segmentTab(String label, IconData icon) {
-    bool selected = _selectedTab == label;
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedTab = label;
-        });
-      },
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? const Color(0xFF0F172A) : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 15,
-              color: selected ? Colors.white : Colors.black54,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-                color: selected ? Colors.white : Colors.black54,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFilterChips() {
-    List<String> filters = [
-      'All',
-      'General',
-      'Children',
-      'Women',
-      'Dental',
-      'Emergency',
-    ];
-    List<Widget> chips = [];
-    for (String f in filters) {
-      chips.add(
-        Container(
-          margin: const EdgeInsets.only(right: 6),
-          child: ChoiceChip(
-            label: Text(f),
-            selected: _filter == f,
-            selectedColor: const Color(0xFF00796B),
-            labelStyle: TextStyle(
-              color: _filter == f ? Colors.white : Colors.black,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-            onSelected: (_) {
-              setState(() {
-                _filter = f;
-              });
-            },
-          ),
-        ),
+  final List<Map<String, dynamic>> _advice = [
+    {'title':'Malaria: Danger Signs','cat':'Emergency','icon':Icons.bug_report_rounded,'color':0xFFD32F2F,'mins':'3 min','desc':'Fever, convulsions, vomiting everything, unable to drink. Go to hospital immediately.','steps':'1. Do not wait at home\n2. Paracetamol only if able to swallow\n3. Keep patient cool\n4. Use SOS / nearest hospital'},
+    {'title':'High Blood Pressure','cat':'Chronic','icon':Icons.monitor_heart_rounded,'color':0xFF7B1FA2,'mins':'4 min','desc':'Headache, chest pain, blurred vision can be emergency. Check BP regularly.','steps':'1. Sit and rest 5 minutes\n2. Recheck BP\n3. Take prescribed medicine\n4. Chest pain = SOS'},
+    {'title':'Diabetes & Low Sugar','cat':'Chronic','icon':Icons.bloodtype_rounded,'color':0xFF0288D1,'mins':'4 min','desc':'Sweating, shaking, confusion may mean low sugar. Act fast.','steps':'1. Give sweet drink / glucose\n2. Recheck after 15 minutes\n3. Eat small meal\n4. Unconscious = SOS'},
+    {'title':'Pregnancy Danger Signs','cat':'Maternity','icon':Icons.pregnant_woman_rounded,'color':0xFFC2185B,'mins':'3 min','desc':'Bleeding, severe headache, swelling, reduced baby movement need urgent care.','steps':'1. Call midwife / hospital\n2. Lie on left side\n3. Do not delay transport\n4. Use maternity ambulance'},
+    {'title':'Child Fever & Convulsions','cat':'Children','icon':Icons.child_care_rounded,'color':0xFFFF6D00,'mins':'3 min','desc':'Convulsion, stiff neck, unable to breastfeed are red flags in children.','steps':'1. Turn child on side\n2. Nothing in mouth\n3. Time convulsion\n4. Hospital immediately'},
+    {'title':'Wound & Bleeding Care','cat':'First Aid','icon':Icons.healing_rounded,'color':0xFF2E7D32,'mins':'2 min','desc':'Press firmly to stop bleeding. Keep wound clean and covered.','steps':'1. Wash hands\n2. Press clean cloth 10 minutes\n3. Raise injured part\n4. Deep wound = clinic'},
+    {'title':'Asthma Attack','cat':'Emergency','icon':Icons.air_rounded,'color':0xFF00796B,'mins':'3 min','desc':'Wheezing, difficulty speaking, blue lips need emergency help.','steps':'1. Sit upright\n2. Use reliever inhaler\n3. Loosen clothes\n4. No improvement = SOS'},
+    {'title':'Stroke: BE FAST','cat':'Emergency','icon':Icons.psychology_rounded,'color':0xFFD32F2F,'mins':'2 min','desc':'Face drooping, arm weakness, speech difficulty. Time is brain.','steps':'1. Note start time\n2. No food/drink\n3. Head raised\n4. SOS immediately'},
+  ];
+  final List<Map<String, dynamic>> _events = [
+    {'title':'Free BP & Diabetes Screening','cat':'Screening','icon':Icons.monitor_heart_rounded,'color':0xFF7B1FA2,'date':'Sat, 10 Jan 2026','time':'9:00 AM - 2:00 PM','venue':'Kasangati Health Centre','area':'Kasangati','organizer':'AfyaLink Community','fee':'Free','desc':'Free blood pressure, sugar testing, BMI and clinician counselling for adults.'},
+    {'title':'Mothers Antenatal Health Talk','cat':'Maternity','icon':Icons.pregnant_woman_rounded,'color':0xFFC2185B,'date':'Sun, 18 Jan 2026','time':'11:00 AM - 1:00 PM','venue':'Namugongo Community Hall','area':'Namugongo','organizer':'Nurse Grace Namuli','fee':'Free','desc':'Pregnancy danger signs, birth plan, nutrition and newborn care.'},
+    {'title':'Blood Donation Drive','cat':'Donation','icon':Icons.bloodtype_rounded,'color':0xFFD32F2F,'date':'Sat, 24 Jan 2026','time':'8:00 AM - 4:00 PM','venue':'Wakiso District Grounds','area':'Wakiso','organizer':'Uganda Blood Bank','fee':'Free','desc':'Donate blood, know your blood group, free health check.'},
+    {'title':'Child Immunisation Outreach','cat':'Children','icon':Icons.child_care_rounded,'color':0xFFFF6D00,'date':'Fri, 30 Jan 2026','time':'9:00 AM - 3:00 PM','venue':'Kira Municipal Grounds','area':'Kira','organizer':'Kira Health Team','fee':'Free','desc':'Routine immunisation, vitamin A, deworming and growth monitoring.'},
+    {'title':'First Aid & CPR Training','cat':'Training','icon':Icons.healing_rounded,'color':0xFF2E7D32,'date':'Sat, 07 Feb 2026','time':'10:00 AM - 4:00 PM','venue':'AfyaLink Training Room','area':'Kampala','organizer':'Dr. Brian Ochieng','fee':'UGX 30,000','desc':'CPR, bleeding control, choking, burns. Certificate included.'},
+    {'title':'Mental Health Awareness Walk','cat':'Wellness','icon':Icons.self_improvement_rounded,'color':0xFF5E35B1,'date':'Sun, 15 Feb 2026','time':'7:00 AM - 10:00 AM','venue':'Kololo Independence Grounds','area':'Kampala','organizer':'MindCare Uganda','fee':'UGX 10,000','desc':'Community walk, counselling desk, stress management talk.'},
+    {'title':'Eye Screening Camp','cat':'Screening','icon':Icons.remove_red_eye_rounded,'color':0xFF0288D1,'date':'Sat, 21 Feb 2026','time':'9:00 AM - 5:00 PM','venue':'Gayaza Trading Centre','area':'Gayaza','organizer':'Vision Care Clinic','fee':'UGX 5,000','desc':'Eye test, cataract screening, subsidised glasses.'},
+    {'title':'Medical Students Career Day','cat':'Training','icon':Icons.school_rounded,'color':0xFF00796B,'date':'Sat, 28 Feb 2026','time':'9:00 AM - 1:00 PM','venue':'Makerere Medical School','area':'Kampala','organizer':'AfyaLink Careers','fee':'Free','desc':'APL process, home-care work, supervision, CV and interview tips.'},
+  ];
+  List<Map<String, dynamic>> get _filteredDoctors => _doctors.where((d) {
+    bool mf = _filter == 'All' || d['type'] == _filter || (_filter == 'Emergency' && d['triage'] == true) || (_filter == 'Saved' && _saved.contains(d['name']));
+    bool ms = _search.isEmpty || '${d['name']} ${d['title']} ${d['area']} ${d['services']}'.toLowerCase().contains(_search.toLowerCase());
+    return mf && ms;
+  }).toList();
+  List<Map<String, dynamic>> get _filteredAdvice => _advice.where((a) => _search.isEmpty || '${a['title']} ${a['cat']} ${a['desc']}'.toLowerCase().contains(_search.toLowerCase())).toList();
+  List<Map<String, dynamic>> get _filteredEvents => _events.where((e) => _search.isEmpty || '${e['title']} ${e['cat']} ${e['venue']} ${e['area']} ${e['organizer']}'.toLowerCase().contains(_search.toLowerCase())).toList();
+  void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), backgroundColor: const Color(0xFF00796B), behavior: SnackBarBehavior.floating));
+  int _cols(double width) => width >= 900 ? 4 : 2;
+  @override Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, box) {
+      double w = box.maxWidth;
+      bool desktop = w >= 900;
+      double pad = desktop ? 16 : w >= 600 ? 14 : 10;
+      double gap = desktop ? 12 : 10;
+      return Scaffold(
+        backgroundColor: const Color(0xFFF4F7F9),
+        floatingActionButton: _tab == 2 ? FloatingActionButton.extended(onPressed: _addEventSheet, backgroundColor: const Color(0xFF00796B), icon: const Icon(Icons.add_rounded, color: Colors.white), label: const Text('Add Event', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900))) : null,
+        body: Column(children: [
+          Padding(padding: EdgeInsets.fromLTRB(pad, 8, pad, 6), child: desktop ? _desktopHeader(gap) : _mobileHeader()),
+          Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), child: KeyedSubtree(key: ValueKey(_tab), child: _tab == 0 ? _doctorsGrid(pad, gap) : _tab == 1 ? _adviceGrid(pad, gap) : _eventsGrid(pad, gap)))),
+        ]),
       );
-    }
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(children: chips),
-      ),
-    );
+    });
   }
-
-  Widget _buildCountRow() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            '${_filtered.length} Doctors Available',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-          ),
-          const Text(
-            'Tap card to Book',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
-          ),
+  Widget _desktopHeader(double gap) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Row(children: [
+        const SizedBox(width: 210, child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text('Doctors & Events', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF102A43))),
+          Text('Licensed • Students • Advice', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Colors.black54)),
+        ])),
+        SizedBox(width: gap),
+        SizedBox(width: 330, child: _tabs()),
+        SizedBox(width: gap),
+        Expanded(child: _searchBox()),
+        const SizedBox(width: 10),
+        Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFE0F2F1), borderRadius: BorderRadius.circular(20)), child: const Text('● 14 ONLINE', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Color(0xFF00796B)))),
+      ]),
+      const SizedBox(height: 7),
+      Row(children: [
+        if (_tab == 0) Expanded(child: _filters()),
+        if (_tab == 1) const Expanded(child: Text('Verified medical guides • Tap card to read', style: TextStyle(fontSize: 11, color: Colors.black54, fontWeight: FontWeight.w600))),
+        if (_tab == 2) Expanded(child: Row(children: [
+          const Expanded(child: Text('Medical events near you • RSVP on card', style: TextStyle(fontSize: 11, color: Colors.black54, fontWeight: FontWeight.w600))),
+          SizedBox(height: 32, child: FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF00796B), padding: const EdgeInsets.symmetric(horizontal: 12)), onPressed: _addEventSheet, icon: const Icon(Icons.add_rounded, size: 16), label: const Text('Add Event', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)))),
+        ])),
+      ]),
+    ]);
+  }
+  Widget _mobileHeader() {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Row(children: [
+        const Expanded(child: Text('Doctors, Advice & Events', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF102A43)))),
+        Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFE0F2F1), borderRadius: BorderRadius.circular(20)), child: const Text('● 14 ONLINE', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: Color(0xFF00796B)))),
+      ]),
+      const SizedBox(height: 7),
+      _tabs(),
+      const SizedBox(height: 7),
+      Row(children: [
+        Expanded(child: _searchBox()),
+        if (_tab == 2) ...[
+          const SizedBox(width: 8),
+          SizedBox(height: 38, child: FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF00796B), padding: const EdgeInsets.symmetric(horizontal: 10)), onPressed: _addEventSheet, icon: const Icon(Icons.add_rounded, size: 16), label: const Text('Add', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900)))),
         ],
-      ),
-    );
-  }
-
-  Widget _buildDoctorCard(DoctorModel d) {
-    bool online = d.status == 'Online Now';
-    return InkWell(
-      onTap: () {
-        _openBookSheet(d);
-      },
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 10,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: d.color,
-                  child: Text(
-                    d.initials,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        d.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                        ),
-                      ),
-                      Text(
-                        d.specialty,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.black54,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.star_rounded,
-                            size: 12,
-                            color: Colors.amber,
-                          ),
-                          Text(
-                            ' ${d.rating} • ${d.years} yrs',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Colors.black54,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFCC00),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: online ? Colors.green : Colors.orange,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        d.status,
-                        style: const TextStyle(
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.location_on_rounded,
-                    size: 12,
-                    color: Colors.red,
-                  ),
-                  const SizedBox(width: 3),
-                  Expanded(
-                    child: Text(
-                      '${d.mode} • ${d.district}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                const Icon(Icons.phone_rounded, size: 12, color: Colors.red),
-                const SizedBox(width: 4),
-                Text(
-                  d.phone,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  'UGX ${d.fee}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF00796B),
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              height: 36,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF00796B),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                ),
-                onPressed: () {
-                  _call(d.phone);
-                },
-                icon: const Icon(Icons.call_rounded, size: 16),
-                label: const Text(
-                  'CALL NOW',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 30,
-                    child: FilledButton(
-                      onPressed: () {
-                        _openBookSheet(d);
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        'Book',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: SizedBox(
-                    height: 30,
-                    child: FilledButton(
-                      onPressed: () {
-                        _whatsapp(d);
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFFFCC00),
-                        foregroundColor: Colors.black,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        'WhatsApp',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDoctorsView(bool isWide) {
-    return GridView.builder(
-      padding: const EdgeInsets.all(14),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: isWide ? 3 : 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: isWide ? 1.02 : 0.72,
-      ),
-      itemCount: _filtered.length,
-      itemBuilder: (BuildContext context, int i) {
-        return _buildDoctorCard(_filtered[i]);
-      },
-    );
-  }
-
-  Widget _buildAdviceView() {
-    return ListView(
-      padding: const EdgeInsets.all(14),
-      children: [
-        const Text(
-          'Health Advice - What To Do Now',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Free guides. If danger signs, call doctor or ambulance now.',
-          style: TextStyle(fontSize: 13, color: Colors.black54),
-        ),
-        const SizedBox(height: 12),
-        _adviceCard(
-          'Fever / Malaria',
-          'Drink water, rest, paracetamol. If fever > 3 days, test for malaria. Call doctor.',
-          const Color(0xFFD32F2F),
-        ),
-        _adviceCard(
-          'Head Injury / Accident',
-          'Do NOT move neck. Stop bleeding with clean cloth. Call ambulance now.',
-          const Color(0xFFFF6D00),
-        ),
-        _adviceCard(
-          'Pregnancy - Danger Signs',
-          'Heavy bleeding, severe headache, swelling, no baby movement = Go to hospital now.',
-          const Color(0xFF7B1FA2),
-        ),
-        _adviceCard(
-          'Child - Diarrhoea',
-          'Give ORS often, breastfeed, no soda. If child weak / no urine, go to hospital.',
-          const Color(0xFF0288D1),
-        ),
-        _adviceCard(
-          'Tooth Pain',
-          'Warm salt water, avoid cold. If swelling + fever, call dental doctor.',
-          const Color(0xFF5D4037),
-        ),
-        _adviceCard(
-          'High Blood Pressure',
-          'Take medicine daily, less salt, walk 30 mins. Check BP weekly.',
-          const Color(0xFF2E7D32),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFD32F2F),
-            ),
-            onPressed: () {
-              _call('0772000001');
-            },
-            icon: const Icon(Icons.emergency_rounded),
-            label: const Text(
-              'EMERGENCY - CALL DOCTOR NOW',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ),
+      ]),
+      if (_tab == 0) ...[
+        const SizedBox(height: 7),
+        _filters(),
       ],
-    );
+    ]);
   }
-
-  Widget _buildPartTimeView() {
-    return ListView(
-      padding: const EdgeInsets.all(14),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFE0F2F1),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Part-Time Doctor Sign-Up & Active Shift',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Doctors: Toggle on to offer part-time consultations and patient meet-ups.',
-                style: TextStyle(fontSize: 13, color: Colors.black54),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    _partTimeAvailable
-                        ? 'You are ONLINE - Patients can book you'
-                        : 'You are OFFLINE',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: _partTimeAvailable
-                          ? const Color(0xFF00796B)
-                          : Colors.black54,
-                    ),
-                  ),
-                  Switch(
-                    value: _partTimeAvailable,
-                    activeColor: const Color(0xFF00796B),
-                    onChanged: (bool v) {
-                      setState(() {
-                        _partTimeAvailable = v;
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+  Widget _tabs() {
+    return Container(padding: const EdgeInsets.all(3), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11)), child: Row(children: [
+      Expanded(child: _tabBtn('Doctors', Icons.medical_services_rounded, 0)),
+      Expanded(child: _tabBtn('Advice', Icons.menu_book_rounded, 1)),
+      Expanded(child: _tabBtn('Events', Icons.event_rounded, 2)),
+    ]));
+  }
+  Widget _tabBtn(String label, IconData icon, int index) {
+    bool selected = _tab == index;
+    return InkWell(onTap: () => setState(() { _tab = index; _search = ''; _searchController.clear(); }), borderRadius: BorderRadius.circular(9), child: AnimatedContainer(duration: const Duration(milliseconds: 170), height: 34, decoration: BoxDecoration(color: selected ? const Color(0xFF00796B) : Colors.transparent, borderRadius: BorderRadius.circular(9)), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, size: 15, color: selected ? Colors.white : Colors.black54), const SizedBox(width: 4), Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: selected ? Colors.white : Colors.black54)))])));
+  }
+  Widget _searchBox() {
+    return SizedBox(height: 38, child: TextField(controller: _searchController, onChanged: (v) => setState(() => _search = v), style: const TextStyle(fontSize: 13), decoration: InputDecoration(
+      hintText: _tab == 0 ? 'Search doctor, area, service...' : _tab == 1 ? 'Search malaria, BP, pregnancy...' : 'Search event, venue, area...',
+      hintStyle: const TextStyle(fontSize: 12, color: Colors.black45),
+      prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF00796B), size: 19),
+      suffixIcon: _search.isEmpty ? null : IconButton(icon: const Icon(Icons.close_rounded, size: 16), onPressed: () => setState(() { _search = ''; _searchController.clear(); })),
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(11), borderSide: BorderSide.none),
+      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+    )));
+  }
+  Widget _filters() {
+    return SingleChildScrollView(scrollDirection: Axis.horizontal, physics: const BouncingScrollPhysics(), child: Row(children: ['All','Licensed','Student','Emergency','Saved'].map((f) => Padding(padding: const EdgeInsets.only(right: 6), child: InkWell(onTap: () => setState(() => _filter = f), borderRadius: BorderRadius.circular(20), child: AnimatedContainer(duration: const Duration(milliseconds: 160), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: _filter == f ? const Color(0xFF00796B) : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: _filter == f ? const Color(0xFF00796B) : Colors.grey.shade300)), child: Text(f, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: _filter == f ? Colors.white : Colors.black87)))))).toList()));
+  }
+  Widget _doctorsGrid(double pad, double gap) {
+    if (_filteredDoctors.isEmpty) return const Center(child: Text('No doctors found'));
+    return LayoutBuilder(builder: (context, box) {
+      int cols = _cols(box.maxWidth);
+      return GridView.builder(padding: EdgeInsets.fromLTRB(pad, 2, pad, 18), gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: gap, mainAxisSpacing: gap, mainAxisExtent: cols == 4 ? 272 : 292), itemCount: _filteredDoctors.length, itemBuilder: (_, i) => _doctorCard(_filteredDoctors[i]));
+    });
+  }
+  Widget _doctorCard(Map<String, dynamic> d) {
+    bool licensed = d['type'] == 'Licensed';
+    bool saved = _saved.contains(d['name']);
+    bool hovered = _hovered == d['name'];
+    Color accent = licensed ? const Color(0xFF00796B) : const Color(0xFFFF6D00);
+    return MouseRegion(onEnter: (_) => setState(() => _hovered = d['name']), onExit: (_) => setState(() => _hovered = null), child: AnimatedContainer(duration: const Duration(milliseconds: 170), padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: accent.withValues(alpha: hovered ? 0.11 : 0.06), borderRadius: BorderRadius.circular(15), border: Border.all(color: accent.withValues(alpha: hovered ? 0.50 : 0.18))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        CircleAvatar(radius: 19, backgroundColor: accent, child: Icon(licensed ? Icons.verified_rounded : Icons.school_rounded, color: Colors.white, size: 17)),
+        const Spacer(),
+        Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: Text(d['available'] == true ? '● Available' : 'Busy', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: d['available'] == true ? Colors.green : Colors.grey))),
+        IconButton(visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 30, minHeight: 30), icon: Icon(saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, color: const Color(0xFF00796B), size: 19), onPressed: () => setState(() => saved ? _saved.remove(d['name']) : _saved.add(d['name']))),
+      ]),
+      const SizedBox(height: 7),
+      Text(d['name'], maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, height: 1.15)),
+      const SizedBox(height: 2),
+      Text('${d['title']} • ${d['area']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.black54, height: 1.2)),
+      const SizedBox(height: 7),
+      Wrap(spacing: 5, runSpacing: 5, children: [
+        _chip(licensed ? 'Licensed (APL)' : 'Student (Supervised)', accent),
+        _chip('${d['council']} • ${d['apl']}', Colors.blueGrey),
+        if (d['triage'] == true) _chip('Emergency Triage', Colors.red),
+        if (d['supervisor'] == true) _chip('Supervisor', Colors.purple),
+      ]),
+      const SizedBox(height: 7),
+      Expanded(child: Text(d['services'], maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.black54, height: 1.25))),
+      Row(children: [
+        const Icon(Icons.star_rounded, color: Colors.amber, size: 15),
+        Text(' ${d['rating']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+        const Spacer(),
+        Flexible(child: Text('UGX ${d['rate']}/hr', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF00796B), fontSize: 11))),
+      ]),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: SizedBox(height: 33, child: OutlinedButton(style: OutlinedButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => setState(() { _revealedPhone = _revealedPhone == d['name'] ? null : d['name']; _revealedWhatsApp = null; }), child: Text(_revealedPhone == d['name'] ? d['phone'] : 'Call', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold))))),
+        const SizedBox(width: 6),
+        Expanded(child: SizedBox(height: 33, child: OutlinedButton(style: OutlinedButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => setState(() { _revealedWhatsApp = _revealedWhatsApp == d['name'] ? null : d['name']; _revealedPhone = null; }), child: Text(_revealedWhatsApp == d['name'] ? d['phone'] : 'WhatsApp', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold))))),
+      ]),
+      const SizedBox(height: 6),
+      SizedBox(width: double.infinity, height: 34, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF00796B)), onPressed: () => _bookingSheet(d), child: const Text('Book', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)))),
+      if (_revealedPhone == d['name'] || _revealedWhatsApp == d['name']) SizedBox(height: 30, child: Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () async {
+        String phone = d['phone'].toString().replaceAll('+', '');
+        await launchUrl(_revealedWhatsApp == d['name'] ? Uri.parse('https://wa.me/$phone') : Uri.parse('tel:${d['phone']}'), mode: LaunchMode.externalApplication);
+      }, child: Text(_revealedWhatsApp == d['name'] ? 'Open WhatsApp' : 'Call Now', style: const TextStyle(fontSize: 11))))),
+    ])));
+  }
+  Widget _chip(String label, Color color) => Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: color)));
+  void _bookingSheet(Map<String, dynamic> d) {
+    bool redFlag = false;
+    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (ctx) {
+      return StatefulBuilder(builder: (ctx2, setSheet) => Padding(padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Book ${d['name']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        Text('${d['type']} • UGX ${d['rate']}/hr • Escrow MoMo, Start/End PIN', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+        CheckboxListTile(contentPadding: EdgeInsets.zero, title: const Text('Red flags: chest pain, convulsion, heavy bleeding, difficulty breathing, unconscious', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.red)), value: redFlag, activeColor: Colors.red, onChanged: (v) => setSheet(() => redFlag = v ?? false)),
+        if (redFlag) Container(padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: const Color(0xFFFFEBEE), borderRadius: BorderRadius.circular(11)), child: const Text('Do not book routine visit. Use HOLD FOR SOS on Emergency map.', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold))),
         const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Your Earnings Today',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'UGX 125,000',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF00796B),
-                ),
-              ),
-              const Text(
-                '5 consultations • 3 video • 2 meet-ups',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
-              ),
-              const SizedBox(height: 12),
-              LinearProgressIndicator(
-                value: 0.62,
-                backgroundColor: Colors.grey.shade200,
-                color: const Color(0xFF00796B),
-                minHeight: 6,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Goal: UGX 200,000 / day - 62%',
-                style: TextStyle(fontSize: 11, color: Colors.black54),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+        FilledButton(style: FilledButton.styleFrom(backgroundColor: redFlag ? Colors.red : const Color(0xFF00796B), padding: const EdgeInsets.symmetric(vertical: 14)), onPressed: () { Navigator.pop(ctx); if (!redFlag) _snack('Booking sent to ${d['name']}'); }, child: Text(redFlag ? 'GO TO EMERGENCY SOS' : 'CONFIRM BOOKING', style: const TextStyle(fontWeight: FontWeight.w900))),
+      ])));
+    });
   }
-
-  @override
-  Widget build(BuildContext context) {
-    bool isWide = MediaQuery.of(context).size.width > 700;
-    Widget mainView;
-    if (_selectedTab == 'Health Advice') {
-      mainView = _buildAdviceView();
-    } else if (_selectedTab == 'Part-Time') {
-      mainView = _buildPartTimeView();
-    } else {
-      mainView = _buildDoctorsView(isWide);
-    }
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1100),
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFCC00),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Row(
-                            children: [
-                              Icon(Icons.bolt_rounded, size: 12),
-                              SizedBox(width: 3),
-                              Text(
-                                'AFYALINK DOCTORS',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Row(
-                            children: [
-                              Icon(Icons.circle, size: 8, color: Colors.green),
-                              SizedBox(width: 4),
-                              Text(
-                                '10 DOCTORS ONLINE',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Book a Doctor.\nGet Advice. Get Seen.',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        height: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Video advice in 5 minutes, clinic meet-up, or home visit. Pay with MTN MoMo or Airtel Money.',
-                      style: TextStyle(color: Colors.white70, fontSize: 13),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(child: _topStat('10', 'Doctors')),
-                        const SizedBox(width: 8),
-                        Expanded(child: _topStat('4.9', 'Avg Rating')),
-                        const SizedBox(width: 8),
-                        Expanded(child: _topStat('5 min', 'Avg Response')),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _segmentTab(
-                        'Doctors',
-                        Icons.medical_services_rounded,
-                      ),
-                    ),
-                    Expanded(
-                      child: _segmentTab(
-                        'Health Advice',
-                        Icons.lightbulb_rounded,
-                      ),
-                    ),
-                    Expanded(
-                      child: _segmentTab('Part-Time', Icons.work_rounded),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.grey.shade200),
-                        ),
-                        child: TextField(
-                          controller: _searchController,
-                          onChanged: (_) {
-                            setState(() {});
-                          },
-                          decoration: const InputDecoration(
-                            hintText: 'Search doctor, specialty, district...',
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              color: Color(0xFF00796B),
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(vertical: 12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFCC00),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.filter_list_rounded,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Visibility(
-                visible: _selectedTab == 'Doctors',
-                child: _buildFilterChips(),
-              ),
-              Visibility(
-                visible: _selectedTab == 'Doctors',
-                child: _buildCountRow(),
-              ),
-              Expanded(child: mainView),
-            ],
-          ),
-        ),
-      ),
-    );
+  Widget _adviceGrid(double pad, double gap) {
+    if (_filteredAdvice.isEmpty) return const Center(child: Text('No advice found'));
+    return LayoutBuilder(builder: (context, box) {
+      int cols = _cols(box.maxWidth);
+      return GridView.builder(padding: EdgeInsets.fromLTRB(pad, 2, pad, 18), gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: gap, mainAxisSpacing: gap, mainAxisExtent: cols == 4 ? 212 : 222), itemCount: _filteredAdvice.length, itemBuilder: (_, i) => _adviceCard(_filteredAdvice[i]));
+    });
   }
+  Widget _adviceCard(Map<String, dynamic> a) {
+    Color color = Color(a['color']);
+    bool hovered = _hovered == a['title'];
+    return MouseRegion(onEnter: (_) => setState(() => _hovered = a['title']), onExit: (_) => setState(() => _hovered = null), child: InkWell(onTap: () => _detailSheet(a['title'], '${a['cat']} • ${a['mins']} read', a['desc'], a['steps'], a['icon'], color), borderRadius: BorderRadius.circular(15), child: AnimatedContainer(duration: const Duration(milliseconds: 170), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: color.withValues(alpha: hovered ? 0.16 : 0.09), borderRadius: BorderRadius.circular(15), border: Border.all(color: color.withValues(alpha: hovered ? 0.50 : 0.20))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(padding: const EdgeInsets.all(9), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)), child: Icon(a['icon'], color: Colors.white, size: 24)),
+      const SizedBox(height: 8),
+      _chip('${a['cat']} • ${a['mins']}', color),
+      const SizedBox(height: 7),
+      Text(a['title'], maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, height: 1.15)),
+      const SizedBox(height: 5),
+      Expanded(child: Text(a['desc'], maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.black54, height: 1.3))),
+      Row(children: [Text('Read Guide', style: TextStyle(fontWeight: FontWeight.w900, color: color, fontSize: 11)), const SizedBox(width: 4), Icon(Icons.arrow_forward_rounded, size: 14, color: color)]),
+    ]))));
+  }
+  Widget _eventsGrid(double pad, double gap) {
+    if (_filteredEvents.isEmpty) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [const Text('No medical events found'), const SizedBox(height: 10), FilledButton(onPressed: _addEventSheet, child: const Text('Add Event'))]));
+    return LayoutBuilder(builder: (context, box) {
+      int cols = _cols(box.maxWidth);
+      return GridView.builder(padding: EdgeInsets.fromLTRB(pad, 2, pad, 88), gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: gap, mainAxisSpacing: gap, mainAxisExtent: cols == 4 ? 266 : 282), itemCount: _filteredEvents.length, itemBuilder: (_, i) => _eventCard(_filteredEvents[i]));
+    });
+  }
+  Widget _eventCard(Map<String, dynamic> e) {
+    Color color = Color(e['color'] ?? 0xFF00796B);
+    bool going = _going.contains(e['title']);
+    bool hovered = _hovered == e['title'];
+    return MouseRegion(onEnter: (_) => setState(() => _hovered = e['title']), onExit: (_) => setState(() => _hovered = null), child: InkWell(onTap: () => _detailSheet(e['title'], '${e['date']} • ${e['time']}', e['desc'], 'Venue: ${e['venue']}, ${e['area']}\nOrganizer: ${e['organizer']}\nFee: ${e['fee']}', e['icon'] ?? Icons.event_rounded, color), borderRadius: BorderRadius.circular(15), child: AnimatedContainer(duration: const Duration(milliseconds: 170), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: color.withValues(alpha: hovered ? 0.16 : 0.09), borderRadius: BorderRadius.circular(15), border: Border.all(color: color.withValues(alpha: hovered ? 0.50 : 0.20))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Container(padding: const EdgeInsets.all(9), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)), child: Icon(e['icon'] ?? Icons.event_rounded, color: Colors.white, size: 22)), const Spacer(), _chip(e['fee'], e['fee'] == 'Free' ? Colors.green : color)]),
+      const SizedBox(height: 8),
+      _chip(e['cat'], color),
+      const SizedBox(height: 7),
+      Text(e['title'], maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, height: 1.15)),
+      const SizedBox(height: 6),
+      _eventLine(Icons.calendar_month_rounded, e['date']),
+      _eventLine(Icons.schedule_rounded, e['time']),
+      _eventLine(Icons.location_on_rounded, '${e['venue']}, ${e['area']}'),
+      const SizedBox(height: 5),
+      Expanded(child: Text(e['desc'], maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.black54, height: 1.3))),
+      SizedBox(width: double.infinity, height: 34, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: going ? Colors.green : color), onPressed: () => setState(() => going ? _going.remove(e['title']) : _going.add(e['title'])), child: Text(going ? '✓ Going' : 'RSVP / Going', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11)))),
+    ]))));
+  }
+  Widget _eventLine(IconData icon, String text) => Padding(padding: const EdgeInsets.only(bottom: 2), child: Row(children: [Icon(icon, size: 13, color: Colors.black54), const SizedBox(width: 5), Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.black54)))]));
+  void _detailSheet(String title, String subtitle, String desc, String body, IconData icon, Color color) {
+    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (ctx) {
+      return Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Container(padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(13)), child: Icon(icon, color: Colors.white, size: 28)), const SizedBox(width: 11), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)), Text(subtitle, style: const TextStyle(color: Colors.black54, fontSize: 12))]))]),
+        const SizedBox(height: 14),
+        Text(desc, style: const TextStyle(fontSize: 14, height: 1.4)),
+        const SizedBox(height: 12),
+        Container(width: double.infinity, padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(12)), child: Text(body, style: const TextStyle(fontSize: 13, height: 1.55, fontWeight: FontWeight.w600))),
+        const SizedBox(height: 14),
+        SizedBox(width: double.infinity, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: color, padding: const EdgeInsets.symmetric(vertical: 13)), onPressed: () => Navigator.pop(ctx), child: const Text('CLOSE', style: TextStyle(fontWeight: FontWeight.w900)))),
+      ]));
+    });
+  }
+  void _addEventSheet() {
+    final title = TextEditingController();
+    final date = TextEditingController(text: 'Sat, 07 Mar 2026');
+    final time = TextEditingController(text: '9:00 AM - 2:00 PM');
+    final venue = TextEditingController();
+    final area = TextEditingController();
+    final organizer = TextEditingController();
+    final fee = TextEditingController(text: 'Free');
+    final desc = TextEditingController();
+    String cat = 'Screening';
+    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (ctx) {
+      return StatefulBuilder(builder: (ctx2, setSheet) => Padding(padding: EdgeInsets.only(left: 18, right: 18, top: 18, bottom: MediaQuery.of(ctx2).viewInsets.bottom + 18), child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('Add Medical Event', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+        const Text('Event will appear as a card in Events tab', style: TextStyle(fontSize: 12, color: Colors.black54)),
+        const SizedBox(height: 14),
+        Wrap(spacing: 7, runSpacing: 7, children: ['Screening','Maternity','Children','Training','Donation','Wellness','Outreach'].map((c) => ChoiceChip(label: Text(c), selected: cat == c, selectedColor: const Color(0xFF00796B), labelStyle: TextStyle(color: cat == c ? Colors.white : Colors.black87, fontWeight: FontWeight.bold), onSelected: (_) => setSheet(() => cat = c))).toList()),
+        const SizedBox(height: 12),
+        _eventField(title, 'Event Title *', Icons.event_rounded),
+        LayoutBuilder(builder: (c, box) => box.maxWidth > 550 ? Row(children: [Expanded(child: _eventField(date, 'Date', Icons.calendar_month_rounded)), const SizedBox(width: 9), Expanded(child: _eventField(time, 'Time', Icons.schedule_rounded))]) : Column(children: [_eventField(date, 'Date', Icons.calendar_month_rounded), _eventField(time, 'Time', Icons.schedule_rounded)])),
+        _eventField(venue, 'Venue *', Icons.location_on_rounded),
+        LayoutBuilder(builder: (c, box) => box.maxWidth > 550 ? Row(children: [Expanded(child: _eventField(area, 'Area / District', Icons.map_rounded)), const SizedBox(width: 9), Expanded(child: _eventField(fee, 'Fee', Icons.payments_rounded))]) : Column(children: [_eventField(area, 'Area / District', Icons.map_rounded), _eventField(fee, 'Fee', Icons.payments_rounded)])),
+        _eventField(organizer, 'Organizer', Icons.groups_rounded),
+        TextField(controller: desc, maxLines: 3, decoration: InputDecoration(labelText: 'Description', border: OutlineInputBorder(borderRadius: BorderRadius.circular(11)))),
+        const SizedBox(height: 14),
+        FilledButton(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF00796B), padding: const EdgeInsets.symmetric(vertical: 14)), onPressed: () {
+          if (title.text.trim().isEmpty || venue.text.trim().isEmpty) { _snack('Enter event title and venue'); return; }
+          setState(() => _events.insert(0, {'title':title.text.trim(),'cat':cat,'icon':Icons.event_rounded,'color':0xFF00796B,'date':date.text.trim(),'time':time.text.trim(),'venue':venue.text.trim(),'area':area.text.trim().isEmpty ? 'Uganda' : area.text.trim(),'organizer':organizer.text.trim().isEmpty ? 'AfyaLink' : organizer.text.trim(),'fee':fee.text.trim().isEmpty ? 'Free' : fee.text.trim(),'desc':desc.text.trim().isEmpty ? 'Medical event. All are welcome.' : desc.text.trim()}));
+          Navigator.pop(ctx);
+          _snack('Medical event added');
+        }, child: const Text('PUBLISH EVENT CARD', style: TextStyle(fontWeight: FontWeight.w900))),
+      ]))));
+    });
+  }
+  Widget _eventField(TextEditingController c, String label, IconData icon) => Padding(padding: const EdgeInsets.only(bottom: 10), child: TextField(controller: c, decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19), border: OutlineInputBorder(borderRadius: BorderRadius.circular(11)), contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11))));
 }
