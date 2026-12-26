@@ -9,8 +9,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_theme.dart';
 import 'models/health_facility.dart';
-import '../../../users/home_care/symptom_triage_modal.dart';
-import '../../../users/medical_folder/folder_lock_scree.dart';
+
 class UnifiedMapScreen extends StatefulWidget {
   const UnifiedMapScreen({super.key});
   @override State<UnifiedMapScreen> createState() => _UnifiedMapScreenState();
@@ -185,6 +184,44 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
     if (_destinationLatLng == null) { HealthFacility? h = _nearestByCategory('Hospital'); if (h != null) await _setDestination(h); }
     _snack(_goodSamaritan ? 'SOS sent as Good Samaritan. Receipt will be issued after handover.' : 'SOS sent to $_destinationName with GPS and medical summary');
     _orderAmbulance();
+  }
+  void _showTriageSheet() {
+    final Set<String> selected = {};
+    const symptoms = ['Chest Pain','Difficulty Breathing','Convulsion','Heavy Bleeding','Unconscious','High Fever','Vomiting Everything','Severe Headache','Pregnancy Bleeding','Child Not Breastfeeding'];
+    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (ctx) {
+      return StatefulBuilder(builder: (ctx2, setSheet) {
+        bool red = selected.any((s) => ['Chest Pain','Difficulty Breathing','Convulsion','Heavy Bleeding','Unconscious','Pregnancy Bleeding'].contains(s));
+        return Padding(padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Home Treatment Triage', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+          const Text('Tap symptoms you have now', style: TextStyle(fontSize: 12, color: Colors.black54)),
+          const SizedBox(height: 12),
+          Wrap(spacing: 7, runSpacing: 7, children: symptoms.map((s) {
+            bool sel = selected.contains(s);
+            return FilterChip(label: Text(s), selected: sel, selectedColor: const Color(0xFFFFCDD2), onSelected: (v) => setSheet(() => v ? selected.add(s) : selected.remove(s)));
+          }).toList()),
+          const SizedBox(height: 14),
+          Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: red ? const Color(0xFFFFEBEE) : const Color(0xFFE0F2F1), borderRadius: BorderRadius.circular(12)), child: Text(selected.isEmpty ? 'Select symptoms for advice' : red ? 'RED FLAG: Do not stay home. Hold SOS or order ambulance now.' : 'Book licensed doctor / nurse home visit. Monitor and go to clinic if worse.', style: TextStyle(fontWeight: FontWeight.bold, color: red ? Colors.red : const Color(0xFF004D40)))),
+          const SizedBox(height: 12),
+          FilledButton(style: FilledButton.styleFrom(backgroundColor: red ? Colors.red : const Color(0xFF00796B), padding: const EdgeInsets.symmetric(vertical: 13)), onPressed: () { Navigator.pop(ctx); if (red) _startSosCountdown(); else _snack('Go to Doctors tab to book home visit'); }, child: Text(red ? 'START SOS' : 'BOOK HOME VISIT IN DOCTORS TAB', style: const TextStyle(fontWeight: FontWeight.w900))),
+        ]));
+      });
+    });
+  }
+  void _showFolderSheet() {
+    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (ctx) {
+      return Padding(padding: const EdgeInsets.all(18), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Row(children: [Icon(Icons.lock_person_rounded, color: Color(0xFFFF6D00), size: 28), SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Health Folder', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)), Text('Emergency summary shared only on SOS', style: TextStyle(fontSize: 12, color: Colors.black54))]))]),
+        const SizedBox(height: 14),
+        _billRow('Patient', _nameController.text),
+        _billRow('Phone', _phoneController.text),
+        _billRow('Blood Group', 'O+ (update in profile)'),
+        _billRow('Allergies', 'None recorded'),
+        _billRow('Conditions', 'None recorded'),
+        _billRow('ICE Contact', 'Update in health profile'),
+        const SizedBox(height: 12),
+        FilledButton(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF00796B), padding: const EdgeInsets.symmetric(vertical: 13)), onPressed: () => Navigator.pop(ctx), child: const Text('CLOSE', style: TextStyle(fontWeight: FontWeight.w900))),
+      ]));
+    });
   }
   void _showPaymentSheet() {
     showModalBottomSheet(context: context, isDismissible: false, enableDrag: false, isScrollControlled: true, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (ctx) {
@@ -407,13 +444,13 @@ class _UnifiedMapScreenState extends State<UnifiedMapScreen> {
               Container(width: double.infinity, padding: const EdgeInsets.all(9), decoration: BoxDecoration(color: const Color(0xFFFFEBEE), borderRadius: BorderRadius.circular(10)), child: const Text('Emergency ID shared on SOS: Blood group, allergies, conditions, ICE contacts from your folder.', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.red))),
               const SizedBox(height: 10),
               Row(children: [
-                Expanded(child: _actionTile('Home Treatment', 'Triage', Icons.medical_information_rounded, AppTheme.primaryTeal, () => showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (_) => const SymptomTriageModal()))),
+                Expanded(child: _actionTile('Home Treatment', 'Triage', Icons.medical_information_rounded, AppTheme.primaryTeal, _showTriageSheet)),
                 const SizedBox(width: 8),
                 Expanded(child: _actionTile('Medical Driver', 'Pickup', Icons.local_taxi_rounded, AppTheme.deepNavy, () => setState(() => _showAmbulancePanel = true))),
                 const SizedBox(width: 8),
                 Expanded(child: _actionTile('Nearest Shop', 'Pharmacy', Icons.storefront_rounded, AppTheme.verifiedGreen, () => _findNearest('Pharmacy'))),
                 const SizedBox(width: 8),
-                Expanded(child: _actionTile('Health Folder', 'Records', Icons.lock_person_rounded, AppTheme.warningAmber, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FolderLockScreen())))),
+                Expanded(child: _actionTile('Health Folder', 'Records', Icons.lock_person_rounded, AppTheme.warningAmber, _showFolderSheet)),
               ]),
               const SizedBox(height: 10),
               Container(width: double.infinity, padding: const EdgeInsets.all(9), decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10)), child: Text('Destination: $_destinationName • ${_tripDistanceKm.toStringAsFixed(1)} km • Fare UGX $_fare • Cover UGX $_covered • Pay UGX $_toPay', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54))),
